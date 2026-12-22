@@ -23,5 +23,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // A table with 1 000 rows in jsdom takes longer than the default of five seconds on a small
+    // CI runner.
+    testTimeout: 30_000,
   },
 });
