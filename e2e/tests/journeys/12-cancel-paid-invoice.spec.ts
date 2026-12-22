@@ -24,6 +24,7 @@ const year = Number(berlinToday().slice(0, 4));
 
 test('a paid invoice is cancelled with a reason: the refund is due, the original stays', async ({
   page,
+  guard,
 }) => {
   await ensureCompanyReady(page);
   state.euerBefore = await euerRow(page, 'Summe Betriebseinnahmen', year);
@@ -42,7 +43,7 @@ test('a paid invoice is cancelled with a reason: the refund is due, the original
       cents: 50_000,
     },
   ]);
-  await acceptSuggestionFor(page, new RegExp(state.number));
+  await acceptSuggestionFor(page, guard, new RegExp(state.number));
 
   await page.goto('/invoices');
   await page.getByRole('row', { name: new RegExp(state.number) }).click();
@@ -79,6 +80,7 @@ test('a paid invoice is cancelled with a reason: the refund is due, the original
 
 test('the refund from the statement is assigned to the cancellation, the EÜR is back at zero', async ({
   page,
+  guard,
 }) => {
   await importRows(page, [
     {
@@ -89,7 +91,7 @@ test('the refund from the statement is assigned to the cancellation, the EÜR is
       cents: -50_000,
     },
   ]);
-  await acceptSuggestionFor(page, new RegExp(`${CUSTOMER}.*Erstattung`));
+  await acceptSuggestionFor(page, guard, new RegExp(`${CUSTOMER}.*Erstattung`));
   await page.goto('/invoices');
   await page.getByRole('row', { name: new RegExp(state.number) }).click();
   const corrections = page.getByRole('region', { name: 'Korrekturen' });

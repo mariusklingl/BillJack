@@ -6,6 +6,7 @@ import { storageStatePath } from '../support/accounts.ts';
 import { ensureCompanyReady } from '../support/setup.ts';
 import {
   berlinToday,
+  confirmFirstSuggestion,
   ensureBankAccount,
   euerRow,
   german,
@@ -78,6 +79,7 @@ test('the PDF is uploaded and split over two categories, then written in stone',
 
 test('the payment is assigned to the receipt: it is paid and the EÜR shows the expense', async ({
   page,
+  guard,
 }) => {
   const before = await euerRow(page, 'Summe Betriebsausgaben', year);
   await ensureBankAccount(page, { name: 'Geschäftskonto', iban: inventedIban(1_000_000_001) });
@@ -98,19 +100,13 @@ test('the payment is assigned to the receipt: it is paid and the EÜR shows the 
     ),
   });
 
-  await page.goto('/allocation');
-  const row = page.getByRole('row', { name: new RegExp(`${SUPPLIER}.*${NUMBER}`) });
-  await expect(row).toBeVisible({ timeout: 20_000 });
-  await row.click();
-  const suggestion = page.getByRole('region', { name: 'Vorschlag' });
-  await expect(suggestion).toContainText(NUMBER);
-  const assigned = page.waitForResponse(
-    (response) =>
-      response.url().includes('/allocation/allocations') && response.request().method() === 'POST',
-  );
-  await suggestion.getByRole('button', { name: 'Zuordnen', exact: true }).first().click();
-  const response = await assigned;
-  expect(response.status(), await response.text()).toBeLessThan(300);
+  await confirmFirstSuggestion(page, guard, async () => {
+    await page.goto('/allocation');
+    const row = page.getByRole('row', { name: new RegExp(`${SUPPLIER}.*${NUMBER}`) });
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await row.click();
+    await expect(page.getByRole('region', { name: 'Vorschlag' })).toContainText(NUMBER);
+  });
 
   await expect
     .poll(async () => (await euerRow(page, 'Summe Betriebsausgaben', year)) - before, {

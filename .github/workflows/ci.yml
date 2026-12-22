@@ -83,6 +83,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @billjack/e2e exec playwright install --with-deps chromium
+      # The journeys send their mail to the mail catcher of the development environment.
+      - name: Mail catcher
+        run: |
+          docker compose -f infra/docker-compose.dev.yml up -d mailpit
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:8025/api/v1/info; then exit 0; fi
+            sleep 1
+          done
+          echo "The mail catcher did not start." >&2
+          exit 1
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

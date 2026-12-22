@@ -2,6 +2,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { API_URL, WEB_URL } from '../../playwright.config.ts';
 import { readStackSecrets, storageStatePath, type Role } from './accounts.ts';
+import type { Guard } from './fixtures.ts';
 import { totp } from './totp.ts';
 import { request, type APIRequestContext } from '@playwright/test';
 import { n26Csv, type BankRow } from '../../../scripts/demo-data/bank-files.ts';
@@ -213,16 +214,52 @@ export async function importRows(page: Page, rows: readonly BankRow[]): Promise<
   });
 }
 
-/** Opens the allocation page, selects the movement and accepts the first suggestion. */
-export async function acceptSuggestionFor(page: Page, movement: RegExp): Promise<void> {
-  await page.goto('/allocation');
-  await page
-    .getByRole('table', { name: 'Bewegungen zum Zuordnen' })
-    .getByRole('row', { name: movement })
-    .click();
-  const suggestion = page.getByRole('region', { name: 'Vorschlag' });
-  await suggestion.getByRole('button', { name: 'Zuordnen', exact: true }).first().click();
+/**
+ * Confirms the first suggestion of a movement. `select` opens the allocation page and selects the
+ * movement. After an import the suggestions are computed once more in the background; a
+ * suggestion that was replaced in that moment is refused (409 ALLOCATION_SUGGESTION_NOT_OPEN, the
+ * page says so). A person then looks again and confirms the current one – so does this helper.
+ */
+export async function confirmFirstSuggestion(
+  page: Page,
+  guard: Guard,
+  select: () => Promise<void>,
+): Promise<void> {
+  guard.expectResponse(409, /^\/api\/v1\/allocation\/allocations$/);
+  for (let attempt = 1; ; attempt += 1) {
+    await select();
+    const answered = page.waitForResponse(
+      (response) =>
+        response.url().includes('/allocation/allocations') &&
+        response.request().method() === 'POST',
+    );
+    await page
+      .getByRole('region', { name: 'Vorschlag' })
+      .getByRole('button', { name: 'Zuordnen', exact: true })
+      .first()
+      .click();
+    const response = await answered;
+    if (response.status() < 300) break;
+    const body = await response.text();
+    const replaced = response.status() === 409 && body.includes('ALLOCATION_SUGGESTION_NOT_OPEN');
+    if (!replaced || attempt === 3) expect(response.status(), body).toBeLessThan(300);
+  }
   await expect(page.getByText(/zugeordnet/i).first()).toBeVisible();
+}
+
+/** Opens the allocation page, selects the movement and accepts the first suggestion. */
+export async function acceptSuggestionFor(
+  page: Page,
+  guard: Guard,
+  movement: RegExp,
+): Promise<void> {
+  await confirmFirstSuggestion(page, guard, async () => {
+    await page.goto('/allocation');
+    await page
+      .getByRole('table', { name: 'Bewegungen zum Zuordnen' })
+      .getByRole('row', { name: movement })
+      .click();
+  });
 }
 
 /** A finalized, unpaid invoice for a new customer; returns the number and the customer. */

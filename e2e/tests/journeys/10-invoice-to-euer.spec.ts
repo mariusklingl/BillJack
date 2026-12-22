@@ -7,6 +7,7 @@ import { storageStatePath } from '../support/accounts.ts';
 import { ensureCompanyReady, ensureMailAccount } from '../support/setup.ts';
 import {
   berlinToday,
+  confirmFirstSuggestion,
   createContact,
   ensureBankAccount,
   euerRow,
@@ -91,6 +92,7 @@ test('the invoice is sent: the mail has the PDF attached and the log shows it', 
 
 test('the bank statement is imported, the payment assigned: the invoice is paid, the EÜR grows', async ({
   page,
+  guard,
 }) => {
   const before = await euerRow(page, 'Summe Betriebseinnahmen', state.year);
   const iban = inventedIban(1_000_000_001);
@@ -113,15 +115,14 @@ test('the bank statement is imported, the payment assigned: the invoice is paid,
     content: csv,
   });
 
-  await page.goto('/allocation');
-  const row = page.getByRole('row', { name: new RegExp(`${CUSTOMER}.*${state.number}`) });
-  await row.click();
-  const suggestion = page.getByRole('region', { name: 'Vorschlag' });
-  // The invoice number in the reference makes this the one safe suggestion, listed first.
-  await expect(suggestion).toContainText(`Rechnung ${state.number}`);
-  await expect(suggestion.getByText('sicher', { exact: true })).toBeVisible();
-  await suggestion.getByRole('button', { name: 'Zuordnen', exact: true }).first().click();
-  await expect(page.getByText(/zugeordnet/i).first()).toBeVisible();
+  await confirmFirstSuggestion(page, guard, async () => {
+    await page.goto('/allocation');
+    await page.getByRole('row', { name: new RegExp(`${CUSTOMER}.*${state.number}`) }).click();
+    const suggestion = page.getByRole('region', { name: 'Vorschlag' });
+    // The invoice number in the reference makes this the one safe suggestion, listed first.
+    await expect(suggestion).toContainText(`Rechnung ${state.number}`);
+    await expect(suggestion.getByText('sicher', { exact: true })).toBeVisible();
+  });
 
   await page.goto('/invoices');
   await page.getByRole('row', { name: new RegExp(state.number) }).click();
