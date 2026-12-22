@@ -34,3 +34,46 @@ paths = [
   '''^e2e/playwright\.config\.ts$''',
   '''^apps/api/src/env\.test\.ts$''',
 ]
+
+[[allowlists]]
+description = """
+Invented values in unit and integration tests and in the component gallery (a password for a
+fake mail server, a reset token in an address, a storage key, an example authenticator secret).
+Only the generic rule is relaxed there; the rules for real key formats – private keys, tokens
+of providers – stay on in every file."""
+targetRules = ["generic-api-key"]
+paths = [
+  '''\.test\.tsx?$''',
+  '''\.gallery\.tsx$''',
+  '''^apps/api/src/modules/ai/testing\.ts$''',
+]
+
+[[allowlists]]
+description = """
+The sample workspace of the development seed: the documented sign-in of the sample accounts and
+the open sample invitation. Invented, public and loaded only into a development database
+(`pnpm db:seed` refuses NODE_ENV=production)."""
+targetRules = ["generic-api-key"]
+paths = [
+  '''^packages/db/fixtures/dev-login\.ts$''',
+  '''^packages/db/fixtures/nordlicht-webstudio\.ts$''',
+]
+
+[[allowlists]]
+description = """
+The line in .env.example that documents the sign-in of the development seed (the value itself
+is in packages/db/fixtures/dev-login.ts)."""
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = ['''^Nordlicht-Entwicklung-\d{4}$''']
+paths = ['''^\.env\.example$''']
+
+[[allowlists]]
+description = """
+The example request in the API documentation: the token is the word EXAMPLE repeated, in the
+shape of a real token so the reader sees where theirs goes."""
+targetRules = ["curl-auth-header"]
+condition = "AND"
+regexes = ['''bj_(?:EXAMPLE|example)+''']
+regexTarget = "match"
+paths = ['''^docs/api\.md$''']
