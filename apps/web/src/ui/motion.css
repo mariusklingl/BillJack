@@ -1,0 +1,88 @@
+/*
+ * Animations of the library, built from the motion tokens (21-bewegung.md). tokens.css defines
+ * durations and easings; the keyframes that use them live here. Under
+ * `prefers-reduced-motion: reduce` base.css shortens every animation to one frame, so the
+ * components need no extra rule.
+ */
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Spinner of a loading button: one turn in 4 × duration-move. */
+@utility animate-spinner {
+  animation: ui-spin calc(var(--duration-move) * 4) linear infinite;
+}
+
+/* Overlays (Tooltip, Popover, Menu, Toast): fade in over duration-fade, out over the same time. */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing));
+  }
+}
+
+@utility animate-fade-in {
+  animation: ui-fade-in var(--duration-fade) var(--ease-fade);
+}
+@utility animate-fade-out {
+  animation: ui-fade-out var(--duration-fade) var(--ease-exit) forwards;
+}
+/* Popover and Menu open from space-1 above their final place. */
+@utility animate-rise-in {
+  animation: ui-rise-in var(--duration-fade) var(--ease-fade);
+}
+
+/* Sheet: slides in from the right over duration-move and out again (the scrim only fades). */
+@keyframes ui-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-sheet-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@utility animate-sheet-in {
+  animation: ui-sheet-in var(--duration-move) var(--ease-move);
+}
+@utility animate-sheet-out {
+  animation: ui-sheet-out var(--duration-move) var(--ease-exit) forwards;
+}
+
+/* Skeleton: pulses over the opacity, 6 × duration-move, back and forth; still under reduced motion. */
+@keyframes ui-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@utility animate-pulse-skeleton {
+  animation: ui-pulse calc(var(--duration-move) * 6) var(--ease-move) infinite alternate;
+}
+
+/* Remaining time of a toast: the line shrinks over `--toast-duration`; it stands still while the
+   toast is hovered or has focus. */
+@keyframes ui-shrink {
+  to {
+    transform: scaleX(0);
+  }
+}
+@utility animate-toast-timer {
+  transform-origin: left;
+  animation: ui-shrink var(--toast-duration) linear forwards;
+  &:where(.group:hover *, .group:focus-within *) {
+    animation-play-state: paused;
+  }
+}

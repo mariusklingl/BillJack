@@ -1,0 +1,22 @@
+# Variant for an existing reverse proxy in front of BillJack: plain HTTP on port 8080, no
+# certificates, no redirect. The outer proxy terminates TLS and must send
+# X-Forwarded-For; list its address in BILLJACK_TRUSTED_PROXIES so Caddy keeps that header.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static {$BILLJACK_TRUSTED_PROXIES:private_ranges}
+		timeouts {
+			read_header 10s
+			read_body 2m
+			write 5m
+			idle 2m
+		}
+	}
+}
+
+import /etc/caddy/common.Caddyfile
+
+:8080 {
+	import billjack_site
+}

@@ -1,0 +1,514 @@
+/*
+ * BillJack design tokens and Tailwind theme – GENERATED, do not edit by hand.
+ * Source: tokens.json of the BillJack design system.
+ * This file is the only place where colours, sizes, fonts, radii, shadows and motion are
+ * defined (docs/conventions.md §UI). Components use theme classes only.
+ *
+ * How a design token becomes a class
+ *   color-<role>        bg-<role> · border-<role> · text-<role> · fill-/stroke-<role> …
+ *                       e.g. bg-surface-raised, border-line-strong, text-accent-text
+ *   color-text[-x]      text-default · text-muted · text-hint · text-disabled · text-on-accent
+ *                       (never text-text-…)
+ *   space-<n>           the spacing scale: p-<n>, m-<n>, gap-<n> … with a dot for half steps:
+ *                       space-2-5 → p-2.5. One step = 4 px. Only the steps listed under
+ *                       "Spacing scale" exist in the design; no other step is allowed.
+ *   size-<name>         h-<name> · w-<name> · min-w-<name> · max-w-<name> · size-<name>
+ *                       e.g. h-control, w-sidebar, max-w-dialog, size-icon
+ *   size-breakpoint-narrow   max-narrow:… (below 768 px) · narrow:… (from 768 px)
+ *   radius-<name>       rounded-<name>          e.g. rounded-control
+ *   shadow-<name>       shadow-<name>           shadow-paper, shadow-overlay
+ *   text-<style>        text-<style> sets size, line height, weight and letter spacing
+ *                       e.g. text-title, text-body, text-meta-strong, text-caps
+ *   font-weight-<name>  font-<name>             font-regular, font-semibold, font-bold
+ *   tracking-<name>     tracking-<name>
+ *   border-hairline     border-hairline (= `border`) · border-b-hairline … (t, r, b, l)
+ *   border-tab          border-b-tab (underline of the active tab)
+ *   border-double       border-b-total (double line under a total)
+ *   border-focus        focus-ring (set globally in base.css; never restyle the focus)
+ *   duration-<name>     duration-<name>         duration-hover, duration-fade …
+ *   ease-<name>         ease-<name>
+ *   z-<name>            z-<name>                z-dialog, z-toast …
+ *
+ * Dark mode: [data-theme="dark"] on <html> swaps the colour and shadow variables – nothing
+ * else. Components never use the `dark:` variant.
+ */
+
+@theme static {
+  /* Remove Tailwind's defaults: only design tokens exist. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --ease-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+  --blur-*: initial;
+  --perspective-*: initial;
+  --aspect-*: initial;
+  --animate-*: initial;
+
+  /* Colours (light). Dark values: block below. */
+  --color-surface: #FAFAF8;
+  --color-surface-nav: #F3F3F0;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-field: #FFFFFF;
+  --color-surface-tray: #ECECE8;
+  --color-surface-selected: #E8EEF0;
+  --color-surface-hover: #EEEEEA;
+  --color-surface-disabled: var(--color-surface-nav);
+  --color-text: #1C1D1F;
+  --color-text-muted: #4A4D52;
+  --color-text-hint: #65686D;
+  --color-text-disabled: #868A8E;
+  --color-text-on-accent: #FFFFFF;
+  --color-line: #E2E2DE;
+  --color-line-strong: #C6C7C2;
+  --color-line-field: #84878C;
+  --color-line-total: var(--color-text);
+  --color-line-on-accent: #FFFFFF80;
+  --color-accent: #1F4A5C;
+  --color-accent-hover: #183C4B;
+  --color-accent-pressed: #12303C;
+  --color-accent-text: var(--color-accent);
+  --color-focus: var(--color-accent);
+  --color-status-positive: #2F6B47;
+  --color-status-positive-line: #B9D0C1;
+  --color-status-warning: #8A5A00;
+  --color-status-warning-line: #DCC69E;
+  --color-status-critical: #A3332B;
+  --color-status-critical-line: #E3B9B4;
+  --color-status-info: var(--color-accent);
+  --color-status-info-line: #BACBD2;
+  --color-status-neutral: var(--color-text-muted);
+  --color-status-muted: var(--color-text-hint);
+  --color-critical-surface: #FBEEEC;
+  --color-chart-income: var(--color-accent);
+  --color-chart-expense: #8E9196;
+  --color-chart-axis: var(--color-line-total);
+  --color-chart-grid: var(--color-line);
+  --color-progress-track: var(--color-line);
+  --color-progress-fill: var(--color-status-positive);
+  --color-doc-paper: #FFFFFF;
+  --color-doc-text: #1C1D1F;
+  --color-doc-text-muted: #4A4D52;
+  --color-doc-line: #D6D6D2;
+  --color-doc-accent: #1F4A5C;
+  --color-doc-swatch-1: #1F4A5C;
+  --color-doc-swatch-2: #24406E;
+  --color-doc-swatch-3: #2F5D46;
+  --color-doc-swatch-4: #4F5A1E;
+  --color-doc-swatch-5: #5B2F55;
+  --color-doc-swatch-6: #8A2B36;
+  --color-doc-swatch-7: #7A4517;
+  --color-doc-swatch-8: #3B3E43;
+  --color-scrim: #1C1D1F66;
+
+  /* Text colours without the doubled prefix: text-default, text-muted, … */
+  --text-color-default: var(--color-text);
+  --text-color-muted: var(--color-text-muted);
+  --text-color-hint: var(--color-text-hint);
+  --text-color-disabled: var(--color-text-disabled);
+  --text-color-on-accent: var(--color-text-on-accent);
+
+  /* Shadows */
+  --shadow-paper: 0 1px 2px #1C1D1F14, 0 12px 32px #1C1D1F14;
+  --shadow-overlay: 0 2px 4px #1C1D1F0F, 0 8px 24px #1C1D1F1A;
+
+  /* Font family */
+  --font-sans: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  /* Text styles: size, line height, weight, letter spacing */
+  /* App */
+  --text-figure: 40px;
+  --text-figure--line-height: 48px;
+  --text-figure--font-weight: 600;
+  --text-figure--letter-spacing: -0.01em;
+  --text-title: 28px;
+  --text-title--line-height: 36px;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.01em;
+  --text-figure-sm: 24px;
+  --text-figure-sm--line-height: 32px;
+  --text-figure-sm--font-weight: 600;
+  --text-figure-sm--letter-spacing: -0.01em;
+  --text-section: 20px;
+  --text-section--line-height: 28px;
+  --text-section--font-weight: 600;
+  --text-subsection: 18px;
+  --text-subsection--line-height: 24px;
+  --text-subsection--font-weight: 600;
+  --text-strong: 16px;
+  --text-strong--line-height: 22px;
+  --text-strong--font-weight: 600;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 600;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-meta--font-weight: 400;
+  --text-meta-strong: 13px;
+  --text-meta-strong--line-height: 18px;
+  --text-meta-strong--font-weight: 600;
+  --text-caps: 12px;
+  --text-caps--line-height: 16px;
+  --text-caps--font-weight: 600;
+  --text-caps--letter-spacing: 0.06em;
+  /* Bausteine */
+  --text-button: 14px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 600;
+  --text-badge: 13px;
+  --text-badge--line-height: 20px;
+  --text-badge--font-weight: 600;
+  --text-kbd: 12px;
+  --text-kbd--line-height: 16px;
+  --text-kbd--font-weight: 600;
+  --text-code: 14px;
+  --text-code--line-height: 20px;
+  --text-code--font-weight: 600;
+  --text-code--letter-spacing: 0.04em;
+  /* Dokument */
+  --text-doc-sender: 15px;
+  --text-doc-sender--line-height: 18px;
+  --text-doc-sender--font-weight: 700;
+  --text-doc-sender--letter-spacing: -0.01em;
+  --text-doc-subject: 13px;
+  --text-doc-subject--line-height: 17px;
+  --text-doc-subject--font-weight: 700;
+  --text-doc-body: 10.5px;
+  --text-doc-body--line-height: 15px;
+  --text-doc-body--font-weight: 400;
+  --text-doc-table: 10.5px;
+  --text-doc-table--line-height: 14px;
+  --text-doc-table--font-weight: 400;
+  --text-doc-info: 10px;
+  --text-doc-info--line-height: 14px;
+  --text-doc-info--font-weight: 400;
+  --text-doc-head: 9.5px;
+  --text-doc-head--line-height: 13px;
+  --text-doc-head--font-weight: 600;
+  --text-doc-total: 11px;
+  --text-doc-total--line-height: 14px;
+  --text-doc-total--font-weight: 700;
+  --text-doc-small: 9px;
+  --text-doc-small--line-height: 12px;
+  --text-doc-small--font-weight: 400;
+  --text-doc-mark: 9.5px;
+  --text-doc-mark--line-height: 13px;
+  --text-doc-mark--font-weight: 600;
+  --text-doc-mark--letter-spacing: 0.08em;
+
+  /* Weights and letter spacing on their own */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --tracking-tight: -0.01em;
+  --tracking-caps: 0.06em;
+  --tracking-doc-caps: 0.08em;
+  --tracking-code: 0.04em;
+
+  /* Radii */
+  --radius-paper: 0;
+  --radius-badge: 2px;
+  --radius-kbd: 3px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-round: 9999px;
+
+  /* Easing */
+  --ease-fade: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --ease-confirm: cubic-bezier(0.3, 0, 0.2, 1);
+
+  /* Spacing scale: one step = 4 px (p-1 … p-16, half steps with a dot). */
+  --spacing: 4px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-4-5: 18px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+
+  /* Named sizes: h-control, w-sidebar, max-w-dialog, size-icon … */
+  --size-control: 36px;
+  --spacing-control: var(--size-control);
+  --size-control-sm: 32px;
+  --spacing-control-sm: var(--size-control-sm);
+  --size-row: 44px;
+  --spacing-row: var(--size-row);
+  --size-row-compact: 32px;
+  --spacing-row-compact: var(--size-row-compact);
+  --size-badge: 22px;
+  --spacing-badge: var(--size-badge);
+  --size-kbd: 20px;
+  --spacing-kbd: var(--size-kbd);
+  --size-icon-sm: 14px;
+  --spacing-icon-sm: var(--size-icon-sm);
+  --size-icon: 16px;
+  --spacing-icon: var(--size-icon);
+  --size-icon-lg: 20px;
+  --spacing-icon-lg: var(--size-icon-lg);
+  --size-nav-item: 34px;
+  --spacing-nav-item: var(--size-nav-item);
+  --size-nav-subitem: 30px;
+  --spacing-nav-subitem: var(--size-nav-subitem);
+  --size-avatar: 32px;
+  --spacing-avatar: var(--size-avatar);
+  --size-progress: 4px;
+  --spacing-progress: var(--size-progress);
+  --size-progress-bar: 240px;
+  --spacing-progress-bar: var(--size-progress-bar);
+  --size-check: 16px;
+  --spacing-check: var(--size-check);
+  --size-sidebar: 232px;
+  --spacing-sidebar: var(--size-sidebar);
+  --size-sidebar-collapsed: 56px;
+  --spacing-sidebar-collapsed: var(--size-sidebar-collapsed);
+  --size-column-primary-min: 480px;
+  --spacing-column-primary-min: var(--size-column-primary-min);
+  --size-column-secondary-min: 420px;
+  --spacing-column-secondary-min: var(--size-column-secondary-min);
+  --size-content-text: 720px;
+  --spacing-content-text: var(--size-content-text);
+  --size-paper-preview: 560px;
+  --spacing-paper-preview: var(--size-paper-preview);
+  --size-sheet: 480px;
+  --spacing-sheet: var(--size-sheet);
+  --size-dialog: 520px;
+  --spacing-dialog: var(--size-dialog);
+  --size-dialog-sm: 400px;
+  --spacing-dialog-sm: var(--size-dialog-sm);
+  --size-menu-min: 200px;
+  --spacing-menu-min: var(--size-menu-min);
+  --size-tooltip-max: 280px;
+  --spacing-tooltip-max: var(--size-tooltip-max);
+  --size-label: 160px;
+  --spacing-label: var(--size-label);
+  --size-field-min: 200px;
+  --spacing-field-min: var(--size-field-min);
+  --size-search-field: 232px;
+  --spacing-search-field: var(--size-search-field);
+  /* THEME-GAP: the design gives no width for a date filter. A field stretches to its column, so in
+     a filter row it needs a width of its own: two dates (TT.MM.JJJJ), the dash and the calendar. */
+  --size-date-range: 288px;
+  --spacing-date-range: var(--size-date-range);
+  --size-subnav: 232px;
+  --spacing-subnav: var(--size-subnav);
+  --size-chart-plot: 168px;
+  --spacing-chart-plot: var(--size-chart-plot);
+  --size-meter: 8px;
+  --spacing-meter: var(--size-meter);
+  --size-menu-max: 400px;
+  --spacing-menu-max: var(--size-menu-max);
+  --size-toast: 400px;
+  --spacing-toast: var(--size-toast);
+  --size-palette: 600px;
+  --spacing-palette: var(--size-palette);
+  --size-palette-max: 480px;
+  --spacing-palette-max: var(--size-palette-max);
+  --size-qr: 160px;
+  --spacing-qr: var(--size-qr);
+  --size-popover: 460px;
+  --spacing-popover: var(--size-popover);
+  --size-col-qty: 80px;
+  --spacing-col-qty: var(--size-col-qty);
+  --size-col-unit: 96px;
+  --spacing-col-unit: var(--size-col-unit);
+  --size-col-price: 128px;
+  --spacing-col-price: var(--size-col-price);
+  --size-col-amount: 120px;
+  --spacing-col-amount: var(--size-col-amount);
+  --size-col-lead-max: 320px;
+  --spacing-col-lead-max: var(--size-col-lead-max);
+  --size-auth-card: 400px;
+  --spacing-auth-card: var(--size-auth-card);
+  --size-breakpoint-narrow: 768px;
+  --breakpoint-narrow: 768px;
+
+  /* Border widths, durations, layers (utilities below) */
+  --border-hairline: 1px;
+  --border-double: 3px;
+  --border-focus: 2px;
+  --border-focus-offset: 2px;
+  --border-tab: 2px;
+  --duration-hover: 80ms;
+  --duration-confirm: 120ms;
+  --duration-fade: 160ms;
+  --duration-move: 220ms;
+  --duration-tooltip-delay: 500ms;
+  --duration-toast: 5000ms;
+  --duration-toast-undo: 8000ms;
+  --z-sticky: 10;
+  --z-sidebar: 20;
+  --z-scrim: 40;
+  --z-dialog: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+}
+
+[data-theme="dark"] {
+  --color-surface: #15171A;
+  --color-surface-nav: #1B1E21;
+  --color-surface-raised: #1E2124;
+  --color-surface-field: #181A1D;
+  --color-surface-tray: #101214;
+  --color-surface-selected: #1E2E36;
+  --color-surface-hover: #272B2F;
+  --color-surface-disabled: var(--color-surface-nav);
+  --color-text: #E7E7E3;
+  --color-text-muted: #B4B7BB;
+  --color-text-hint: #8F9398;
+  --color-text-disabled: #6E7378;
+  --color-text-on-accent: #0E2630;
+  --color-line: #2B2F33;
+  --color-line-strong: #63686E;
+  --color-line-field: #757A80;
+  --color-line-total: var(--color-text);
+  --color-line-on-accent: #0E263073;
+  --color-accent: #8FC1D4;
+  --color-accent-hover: #A3CDDC;
+  --color-accent-pressed: #B7D8E4;
+  --color-accent-text: var(--color-accent);
+  --color-focus: var(--color-accent);
+  --color-status-positive: #7FBF95;
+  --color-status-positive-line: #34503D;
+  --color-status-warning: #D9A54A;
+  --color-status-warning-line: #574423;
+  --color-status-critical: #E58A80;
+  --color-status-critical-line: #5C3330;
+  --color-status-info: var(--color-accent);
+  --color-status-info-line: #2E4954;
+  --color-status-neutral: var(--color-text-muted);
+  --color-status-muted: var(--color-text-hint);
+  --color-critical-surface: #2C1E1D;
+  --color-chart-income: var(--color-accent);
+  --color-chart-expense: #6B7076;
+  --color-chart-axis: var(--color-line-total);
+  --color-chart-grid: var(--color-line);
+  --color-progress-track: var(--color-line);
+  --color-progress-fill: var(--color-status-positive);
+  --color-doc-paper: #FFFFFF;
+  --color-doc-text: #1C1D1F;
+  --color-doc-text-muted: #4A4D52;
+  --color-doc-line: #D6D6D2;
+  --color-doc-accent: #1F4A5C;
+  --color-doc-swatch-1: #1F4A5C;
+  --color-doc-swatch-2: #24406E;
+  --color-doc-swatch-3: #2F5D46;
+  --color-doc-swatch-4: #4F5A1E;
+  --color-doc-swatch-5: #5B2F55;
+  --color-doc-swatch-6: #8A2B36;
+  --color-doc-swatch-7: #7A4517;
+  --color-doc-swatch-8: #3B3E43;
+  --color-scrim: #000000A3;
+  --shadow-paper: 0 1px 2px #00000066, 0 12px 32px #00000080;
+  --shadow-overlay: 0 2px 4px #00000059, 0 8px 24px #00000073;
+}
+
+@utility border-hairline {
+  border-width: var(--border-hairline);
+}
+@utility border-t-hairline {
+  border-top-width: var(--border-hairline);
+}
+@utility border-r-hairline {
+  border-right-width: var(--border-hairline);
+}
+@utility border-b-hairline {
+  border-bottom-width: var(--border-hairline);
+}
+@utility border-l-hairline {
+  border-left-width: var(--border-hairline);
+}
+@utility border-tab {
+  border-width: var(--border-tab);
+}
+@utility border-t-tab {
+  border-top-width: var(--border-tab);
+}
+@utility border-r-tab {
+  border-right-width: var(--border-tab);
+}
+@utility border-b-tab {
+  border-bottom-width: var(--border-tab);
+}
+@utility border-l-tab {
+  border-left-width: var(--border-tab);
+}
+/* Double line under a total (sums in tables and documents). */
+@utility border-b-total {
+  border-bottom: var(--border-double) double var(--color-line-total);
+}
+/* The one focus ring. base.css applies it to :focus-visible; use the class only where
+   a wrapper shows the focus of its field (focus-within:focus-ring). */
+@utility focus-ring {
+  outline: var(--border-focus) solid var(--color-focus);
+  outline-offset: var(--border-focus-offset);
+}
+@utility duration-hover {
+  transition-duration: var(--duration-hover);
+}
+@utility duration-confirm {
+  transition-duration: var(--duration-confirm);
+}
+@utility duration-fade {
+  transition-duration: var(--duration-fade);
+}
+@utility duration-move {
+  transition-duration: var(--duration-move);
+}
+@utility duration-tooltip-delay {
+  transition-duration: var(--duration-tooltip-delay);
+}
+@utility duration-toast {
+  transition-duration: var(--duration-toast);
+}
+@utility duration-toast-undo {
+  transition-duration: var(--duration-toast-undo);
+}
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-sidebar {
+  z-index: var(--z-sidebar);
+}
+@utility z-scrim {
+  z-index: var(--z-scrim);
+}
+@utility z-dialog {
+  z-index: var(--z-dialog);
+}
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+
+/* Spacing scale (for the lint rule and for readers): 0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 6 7 8 9 10 12 14 16 */

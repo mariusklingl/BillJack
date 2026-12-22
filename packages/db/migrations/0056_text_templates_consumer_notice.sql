@@ -1,0 +1,2 @@
+ALTER TABLE "text_templates" DROP CONSTRAINT "text_templates_kind_check";--> statement-breakpoint
+ALTER TABLE "text_templates" ADD CONSTRAINT "text_templates_kind_check" CHECK ("text_templates"."kind" in ('invoice_header', 'invoice_footer', 'correction_header', 'correction_footer', 'mail_invoice', 'mail_correction', 'mail_reminder', 'small_business_notice', 'consumer_default_notice'));

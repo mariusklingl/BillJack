@@ -1,0 +1,11 @@
+{
+  "extends": "@billjack/config/tsconfig.node.json",
+  "include": [
+    "tests",
+    "screenshots",
+    "visual",
+    "*.ts",
+    "../scripts/demo-seed.ts",
+    "../scripts/demo-data"
+  ]
+}

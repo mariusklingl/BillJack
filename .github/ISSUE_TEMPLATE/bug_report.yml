@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. **Please do not paste real business data** – no customer
+        names, IBANs, invoice PDFs or bank statements. Invented examples are enough.
+        Found a security problem? Do **not** open an issue – see the security policy.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. v0.3.0 or the first characters of the commit
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Invoices, offers, reminders
+        - Receipts and AI recognition
+        - Bank import and allocation
+        - EÜR, year-end, assets
+        - E-mail (sending, inbox)
+        - API, MCP, webhooks
+        - Installation, backup, operations
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: Remove personal data first. Logs are rendered as code.
+      render: text

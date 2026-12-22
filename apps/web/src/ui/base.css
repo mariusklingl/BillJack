@@ -1,0 +1,60 @@
+/*
+ * Global base of the BillJack interface, on top of Tailwind's preflight. Everything here is
+ * global on purpose; components build on it and never override it.
+ */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--font-weight-regular);
+    /* Every digit is a tabular digit: amounts line up in any column. */
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::placeholder {
+    color: var(--color-text-hint);
+    opacity: 1;
+  }
+
+  /* The one focus ring – components never set `outline: none`. */
+  :where(:focus-visible) {
+    outline: var(--border-focus) solid var(--color-focus);
+    outline-offset: var(--border-focus-offset);
+  }
+
+  :where(:focus:not(:focus-visible)) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* These two text styles are set in capitals wherever they are used. */
+  .text-caps,
+  .text-doc-mark {
+    text-transform: uppercase;
+  }
+}

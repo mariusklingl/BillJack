@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Document [
+  <!ENTITY name "Erweiterung">
+]>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE48990123451000000001</IBAN></Id></Acct>
+    <Ntry><Amt Ccy="EUR">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+      <BookgDt><Dt>2027-03-01</Dt></BookgDt><AddtlNtryInf>&name;</AddtlNtryInf></Ntry>
+  </Stmt></BkToCstmrStmt>
+</Document>

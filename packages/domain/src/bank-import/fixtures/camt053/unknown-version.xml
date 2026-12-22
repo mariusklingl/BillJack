@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.13">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>BJ-TEST-Q1</MsgId><CreDtTm>2027-04-01T06:00:00+02:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>BJ-TEST-2027-02</Id>
+      <CreDtTm>2027-03-01T06:00:00+01:00</CreDtTm>
+      <FrToDt><FrDtTm>2027-02-01T00:00:00+01:00</FrDtTm><ToDtTm>2027-02-28T23:59:59+01:00</ToDtTm></FrToDt>
+      <Acct><Id><IBAN>DE48990123451000000001</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">0.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-01-31</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-02-28</Dt></Dt></Bal>
+      <Ntry>
+        <Amt Ccy="EUR">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2027-02-10</Dt></BookgDt><AcctSvcrRef>2027021000001</AcctSvcrRef>
+        <AddtlNtryInf>Einlage</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+    <Stmt>
+      <Id>BJ-TEST-2027-03</Id>
+      <CreDtTm>2027-04-01T06:00:00+02:00</CreDtTm>
+      <FrToDt><FrDtTm>2027-03-01T00:00:00+01:00</FrDtTm><ToDtTm>2027-03-31T23:59:59+02:00</ToDtTm></FrToDt>
+      <Acct><Id><IBAN>DE48990123451000000001</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-02-28</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">60.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2027-03-31</Dt></Dt></Bal>
+      <Ntry>
+        <Amt Ccy="EUR">40.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2027-03-03</Dt></BookgDt><AcctSvcrRef>2027030300001</AcctSvcrRef>
+        <AddtlNtryInf>Porto</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

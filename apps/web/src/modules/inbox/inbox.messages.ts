@@ -1,0 +1,97 @@
+// Texts of the list "Eingang" (RCP-15). German, Du-form, no exclamation marks.
+import { createTranslator, defineMessages } from '../../i18n/index.ts';
+
+export const inboxMessages = defineMessages({
+  pageTitle: 'Eingang',
+  pageLead:
+    'Anhänge aus deinem Postfach. BillJack legt Entwürfe an – festschreiben und zuordnen tust du.',
+  navLabel: 'Eingang',
+  toPageCommand: 'Zum Eingang',
+  settingsLink: 'Postfach einstellen',
+  tabsLabel: 'Eingänge nach Stand',
+  tabOpen: 'Zu prüfen',
+  tabSkipped: 'Nicht übernommen',
+  tabDone: 'Erledigt',
+  tabAll: 'Alle',
+  countLabel: { one: '{count} Eingang', other: '{count} Eingänge' },
+  tableLabel: 'Eingänge aus dem Postfach',
+  tablePlural: 'Eingänge',
+  colFile: 'Anhang',
+  colFrom: 'Herkunft',
+  colReceived: 'Eingegangen',
+  colState: 'Stand',
+  fromUnknown: 'Absender unbekannt',
+  subjectNone: 'Ohne Betreff',
+  folderLine: 'Ordner {folder}',
+  stateOpen: 'Wird angelegt',
+  stateDraft: 'Entwurf',
+  stateFailed: 'Nicht angelegt',
+  stateFinalized: 'Festgeschrieben',
+  stateDiscarded: 'Verworfen',
+  stateSkipped: 'Nicht übernommen',
+  eInvoiceCii: 'E-Rechnung (CII)',
+  eInvoiceUbl: 'E-Rechnung (UBL)',
+  eInvoiceEmbedded: 'E-Rechnung im PDF',
+  skipTooMany: 'Mehr als 10 Anhänge in einer E-Mail',
+  skipTooLarge: 'Zu groß',
+  skipRunLimit: 'Beim nächsten Abruf',
+  skipArchive: 'Archiv – wird nicht entpackt',
+  skipType: 'Kein PDF, Bild oder XML',
+  skipContent: 'Inhalt passt nicht zum Dateityp',
+  skipEmpty: 'Leer',
+  skipTooDeep: 'Zu tief verschachtelt',
+  open: 'Bearbeiten',
+  openLabel: 'Entwurf zu {name} bearbeiten',
+  showReceipt: 'Beleg ansehen',
+  preview: 'Original',
+  previewLabel: 'Original {name} öffnen',
+  dismiss: 'Verwerfen',
+  dismissLabel: '{name} verwerfen',
+  dismissTitle: 'Eingang verwerfen?',
+  dismissText:
+    '„{name}“ wird als erledigt markiert. Ein Entwurf dazu wird verworfen; die E-Mail im Postfach bleibt unberührt.',
+  dismissConfirm: 'Verwerfen',
+  dismissed: 'Eingang verworfen',
+  dismissConflict: 'Der Eingang ist schon erledigt.',
+  dismissFailed: 'Verwerfen hat nicht geklappt.',
+  emptyOpenTitle: 'Nichts zu prüfen',
+  emptyOpenText: 'Neue Anhänge aus deinem Postfach erscheinen hier.',
+  emptyTitle: 'Keine Eingänge',
+  errorTitle: 'Der Eingang ließ sich nicht laden',
+  errorText: 'Versuche es noch einmal.',
+  retry: 'Erneut versuchen',
+  senderKnown: 'Absender ist ein Kontakt',
+  senderUnknown: 'Absender ist kein Kontakt',
+  aiQueued: 'Wird von der KI gelesen',
+  aiUnknownSender:
+    'Nicht automatisch mit KI gelesen: Absender ist kein Kontakt. Im Entwurf: „Mit KI lesen“.',
+  aiShareUsed:
+    'Nicht automatisch mit KI gelesen: Der Anteil für den Eingang ist aufgebraucht. Im Entwurf: „Mit KI lesen“.',
+  aiLimitReached: 'Nicht mit KI gelesen: Das Monatslimit ist erreicht.',
+  aiShareBannerTitle: 'Der Anteil des KI-Limits für den Eingang ist für diesen Monat aufgebraucht',
+  aiShareBannerText:
+    'Weitere Anhänge legt BillJack ohne KI an. Den Rest des Limits behältst du für Belege, die du selbst liest.',
+  bankBadge: 'Andere Bankverbindung',
+  bankWarning:
+    'Diese Rechnung nennt eine andere Bankverbindung als bisher. Prüfe sie über einen zweiten Weg, bevor du zahlst.',
+  bankIban: 'Genannte IBAN: {iban}',
+  bankConfirmedLine: 'Bankverbindung geprüft am {date}',
+  bankBannerTitle: {
+    one: '{count} Rechnung nennt eine andere Bankverbindung als bisher',
+    other: '{count} Rechnungen nennen eine andere Bankverbindung als bisher',
+  },
+  bankBannerText:
+    'Prüfe sie über einen zweiten Weg, etwa per Telefon unter einer Nummer, die du schon kennst – nicht über die Angaben in der E-Mail.',
+  bankConfirm: 'Bankverbindung geprüft',
+  bankConfirmLabel: 'Bankverbindung zu {name} als geprüft bestätigen',
+  bankConfirmTitle: 'Bankverbindung geprüft?',
+  bankConfirmText:
+    'Bestätige nur, wenn du die IBAN {iban} über einen zweiten Weg geprüft hast. BillJack übernimmt sie nicht in den Kontakt.',
+  bankConfirmed: 'Bankverbindung als geprüft vermerkt',
+  bankConfirmFailed: 'Das Bestätigen hat nicht geklappt.',
+  more: 'Weitere laden',
+});
+
+export type InboxMessageKey = keyof typeof inboxMessages;
+
+export const inboxText = createTranslator(inboxMessages);

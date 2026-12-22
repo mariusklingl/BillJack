@@ -1,0 +1,162 @@
+// Texts of the corrections module (Du-form, German). Always "Rechnungskorrektur" and
+// "Stornorechnung" – never "Gutschrift" (that is a different document in German tax law).
+import { createTranslator, defineMessages } from '../../i18n/index.ts';
+
+export const correctionMessages = defineMessages({
+  // list (SCR-29)
+  listTitle: 'Korrekturen',
+  toCorrectionsCommand: 'Zu den Korrekturen',
+  tabsLabel: 'Status',
+  tabAll: 'Alle',
+  tabDraft: 'Entwürfe',
+  tabRefundDue: 'Erstattung offen',
+  tabSettled: 'Ausgeglichen',
+  searchLabel: 'Korrekturen durchsuchen',
+  searchPlaceholder: 'Nummer, Kunde, Betreff',
+  tableLabel: 'Korrekturen',
+  tablePlural: 'Korrekturen',
+  colStatus: 'Status',
+  colNumber: 'Nummer',
+  colInvoice: 'Zu Rechnung',
+  colDate: 'Datum',
+  colAmount: 'Betrag',
+  colRefund: 'Erstattung offen',
+  draftNumber: 'Entwurf',
+  kindCancellation: 'Stornorechnung',
+  kindPartial: 'Rechnungskorrektur',
+  noCustomer: 'Ohne Kunde',
+  emptyTitle: 'Noch keine Korrekturen',
+  emptyText:
+    'Eine festgeschriebene Rechnung änderst du nicht – du stornierst oder korrigierst sie auf ihrer Seite.',
+  toInvoices: 'Zu den Rechnungen',
+  noHitsTitle: 'Nichts gefunden zu „{query}“',
+  noHitsText: 'Prüfe die Schreibweise oder suche nach der Nummer.',
+  noHitsFilter: 'Keine Korrekturen in diesem Status.',
+  resetFilters: 'Filter zurücksetzen',
+  errorTitle: 'Die Korrekturen konnten nicht geladen werden.',
+  errorText: 'Versuche es in einem Moment erneut.',
+  retry: 'Erneut versuchen',
+  lockedLabel: 'Festgeschrieben',
+
+  // status words of a correction (R-KOR-05)
+  statusRefundDue: 'Erstattung fällig',
+  statusPartlyRefunded: 'Teilweise erstattet',
+  statusSettled: 'Ausgeglichen',
+
+  // detail (SCR-29)
+  detailBack: 'Korrekturen',
+  detailViewerLabel: 'Beleg {number}',
+  factsTitle: 'Angaben',
+  timelineTitle: 'Zeitleiste',
+  timelineEmptyTitle: 'Noch keine Ereignisse',
+  timelineEmptyText: 'Festschreiben, Versand und Zahlungen erscheinen hier.',
+  factInvoice: 'Korrigiert Rechnung',
+  factKind: 'Art',
+  factReason: 'Grund',
+  factCredited: 'Korrigierter Betrag',
+  factRefund: 'Erstattung offen',
+  factFinalized: 'Festgeschrieben am',
+  lockMeta: 'am {date}',
+  pdfOpen: 'PDF öffnen',
+  pdfDownload: 'PDF herunterladen',
+  notFoundTitle: 'Korrektur nicht gefunden',
+  notFoundText: 'Sie wurde verworfen oder gehört zu einem anderen Arbeitsbereich.',
+  backToList: 'Zu den Korrekturen',
+  loadErrorTitle: 'Die Korrektur konnte nicht geladen werden.',
+
+  // editor of a partial correction (SCR-25)
+  editorTitle: 'Rechnungskorrektur zu {number}',
+  editorLead:
+    'Wähle, was du korrigierst: Menge und Preis dürfen nur sinken, Positionen kannst du weglassen.',
+  reasonLabel: 'Grund der Korrektur',
+  reasonHint: 'Steht auf dem Beleg. Pflichtfeld.',
+  reasonRequired: 'Gib einen Grund an.',
+  dateLabel: 'Datum der Korrektur',
+  itemsTitle: 'Positionen',
+  itemsLabel: 'Positionen der Rechnung',
+  itemInclude: '{name} korrigieren',
+  itemOriginal: 'Auf der Rechnung: {quantity} × {price}',
+  itemCreditedBefore: 'Schon korrigiert: {amount}',
+  itemQuantity: 'Menge',
+  itemPrice: 'Einzelpreis',
+  itemNotCorrectable: 'Nicht korrigierbar',
+  effectTitle: 'Wirkung',
+  effectCredited: 'Betrag der Korrektur',
+  effectOpen: 'Offener Betrag sinkt von {before} auf {after}',
+  effectRefund: 'Erstattung fällig: {amount}',
+  effectCancels: 'Die Rechnung gilt danach als vollständig storniert.',
+  effectNone: 'Wähle mindestens eine Position.',
+  save: 'Speichern',
+  saved: 'Gespeichert',
+  saveFailed: 'Speichern fehlgeschlagen. Versuche es erneut.',
+  staleSave: 'Der Entwurf wurde inzwischen geändert. Lade die Seite neu.',
+  preview: 'Vorschau (PDF)',
+  discard: 'Entwurf verwerfen',
+  discardTitle: 'Entwurf verwerfen?',
+  discardText: 'Der Entwurf wird gelöscht. Die Rechnung bleibt, wie sie ist.',
+  discarded: 'Entwurf verworfen',
+  discardFailed: 'Der Entwurf konnte nicht verworfen werden.',
+  finalize: 'Festschreiben',
+  finalizeTitle: 'Rechnungskorrektur festschreiben?',
+  finalizeText:
+    'Sie bekommt die Nummer {number} und lässt sich danach nicht mehr ändern. Die Wirkung auf die Rechnung wird sofort gesetzt.',
+  finalizeFailed: 'Festschreiben fehlgeschlagen. Versuche es erneut.',
+  finalized: 'Rechnungskorrektur {number} festgeschrieben',
+  findingsTitle: 'Bevor du festschreibst:',
+  totalExceeded:
+    'Mehr als der Rest der Rechnung: höchstens {left} lassen sich noch korrigieren (gewählt: {asked}).',
+  invoiceCancelled: 'Die Rechnung ist schon storniert.',
+  pdfFailed: 'Das PDF konnte nicht erzeugt werden. Es wurde nichts festgeschrieben.',
+  quantityInvalid: 'Menge wie „1,5“ eingeben.',
+
+  // check findings
+  findingCompanyIncomplete: 'Deine Firmendaten sind unvollständig (Einstellungen).',
+  findingRecipientAddressMissing:
+    'Beim Empfänger fehlt die Anschrift. Eine übernommene Rechnung nimmt sie vom Kontakt – trage sie dort unter Adressen ein.',
+  findingReasonMissing: 'Der Grund der Korrektur fehlt.',
+  findingDateMissing: 'Das Datum der Korrektur fehlt.',
+  findingDateBeforeInvoice: 'Die Korrektur kann nicht vor der Rechnung datiert sein.',
+  findingItemsMissing: 'Wähle mindestens eine Position.',
+  findingItemUnknown: 'Eine Position gehört nicht zur Rechnung.',
+  findingItemDuplicate: 'Eine Position ist doppelt gewählt.',
+  findingItemNotCorrectable: 'Eine Position lässt sich nicht korrigieren.',
+  findingQuantityExceeded: 'Eine Menge ist größer als auf der Rechnung.',
+  findingPriceExceeded: 'Ein Preis ist höher als auf der Rechnung.',
+  findingAlreadyCredited: 'Eine Position wurde schon (teilweise) korrigiert – es bleibt weniger.',
+  findingTotalExceeded: 'Zusammen mehr als der Rest der Rechnung.',
+  findingTaxStatement:
+    'Ein Text enthält einen Steuerausweis („{excerpt}“). Als Kleinunternehmer weist du keine Steuer aus.',
+  findingUnknownPlaceholder: 'Unbekannter Platzhalter: „{excerpt}“.',
+
+  // cancellation (SCR-25, COR-01)
+  cancel: 'Stornieren',
+  correct: 'Korrigieren',
+  correctFailed: 'Die Korrektur konnte nicht angelegt werden.',
+  correctLegacyCancelOnly:
+    'Von einer übernommenen Rechnung kennt BillJack nur den Gesamtbetrag. Du kannst sie nur ganz stornieren und danach neu schreiben.',
+  cancelTitle: 'Rechnung {number} stornieren?',
+  cancelLead:
+    'Es entsteht eine Stornorechnung über den ganzen Betrag mit eigener Nummer. Sie wird sofort festgeschrieben.',
+  cancelReasonLabel: 'Grund des Stornos',
+  cancelReasonHint: 'Steht auf der Stornorechnung.',
+  cancelContactLabel: 'Stornorechnung an',
+  cancelContactHint:
+    'Diese Rechnung wurde ohne Kontakt übernommen. Die Stornorechnung braucht einen Empfänger mit Anschrift.',
+  cancelContactPlaceholder: 'Kontakt suchen',
+  cancelContactNoHit: 'Kein Kontakt zu „{query}“. Lege ihn zuerst unter Kontakte an.',
+  cancelContactRequired: 'Wähle den Kontakt, an den die Stornorechnung geht.',
+  cancelConfirm: 'Stornorechnung erstellen',
+  cancelled: 'Stornorechnung {number} erstellt',
+  cancelFailed: 'Das Storno ist fehlgeschlagen. Versuche es erneut.',
+  cancelCorrected:
+    'Die Rechnung wurde schon teilweise korrigiert. Korrigiere den Rest statt zu stornieren.',
+  cancelIncomplete: 'Das Storno ist so nicht möglich:',
+
+  // links on the invoice (R-KOR-07)
+  linksTitle: 'Korrekturen',
+  linksEmpty: 'Keine Korrekturen zu dieser Rechnung.',
+  linksLoadFailed: 'Die Korrekturen konnten nicht geladen werden.',
+  correctsInvoice: 'Korrigiert {number}',
+});
+
+export const correctionText = createTranslator(correctionMessages);

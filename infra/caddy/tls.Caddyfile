@@ -1,0 +1,25 @@
+# Default: Caddy terminates TLS itself and gets certificates automatically (Let's Encrypt).
+# BILLJACK_DOMAIN must point at this server (DNS) and ports 80 and 443 must be reachable.
+# With BILLJACK_DOMAIN=localhost Caddy issues a certificate from its own local CA (for trials).
+{
+	admin off
+	# The container must not touch any trust store; browsers trust Let's Encrypt anyway.
+	skip_install_trust
+	# Optional contact address for the certificate authority (expiry notices). start.sh writes
+	# the file when BILLJACK_ACME_EMAIL is set; otherwise it is empty.
+	import /tmp/acme.caddy
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 2m
+			write 5m
+			idle 2m
+		}
+	}
+}
+
+import /etc/caddy/common.Caddyfile
+
+{$BILLJACK_DOMAIN} {
+	import billjack_site
+}

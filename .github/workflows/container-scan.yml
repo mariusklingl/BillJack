@@ -1,0 +1,57 @@
+# Builds the three production images (nothing is pushed) and scans them for known
+# vulnerabilities with Grype. Runs for changes to the images, and weekly, because new
+# vulnerabilities in the base images appear without any change here.
+# Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
+name: Container scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - 'apps/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.dockerignore'
+      - '.github/workflows/container-scan.yml'
+  pull_request:
+    paths:
+      - 'infra/**'
+      - 'pnpm-lock.yaml'
+      - '.dockerignore'
+      - '.github/workflows/container-scan.yml'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Build and scan ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [app, web, backup]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Build billjack-${{ matrix.image }}
+        run: >-
+          docker build --file infra/docker/${{ matrix.image }}.Dockerfile
+          --tag billjack-${{ matrix.image }}:ci .
+      # Fails on vulnerabilities of severity "high" or worse that have a fix available.
+      - name: Scan billjack-${{ matrix.image }}
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: billjack-${{ matrix.image }}:ci
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table

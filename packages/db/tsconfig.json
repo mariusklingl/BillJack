@@ -1,0 +1,4 @@
+{
+  "extends": "@billjack/config/tsconfig.node.json",
+  "include": ["src", "fixtures", "*.ts"]
+}

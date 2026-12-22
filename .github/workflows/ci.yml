@@ -1,0 +1,89 @@
+# Continuous integration: typecheck, lint, format, tests (incl. Testcontainers),
+# dependency audit, license check, secret scan, end-to-end tests.
+# Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint, test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      # Integration tests start PostgreSQL via Testcontainers (Docker is available on the runner).
+      - run: pnpm test
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+      - name: License check (permissive licenses only)
+        run: pnpm licenses:check
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      # TODO(pin): append the @sha256 digest of zricethezav/gitleaks:v8.30.1
+      # (docker buildx imagetools inspect zricethezav/gitleaks:v8.30.1) – not resolvable offline.
+      - name: gitleaks (full history)
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.30.1
+          git --redact --no-banner --exit-code 1 --config /repo/.gitleaks.toml /repo
+
+  infra:
+    name: Infrastructure checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      # Renders every combination of the production compose files (nothing is built or started)
+      # and fails if a service can see a secret it does not need.
+      - name: Compose secrets per service
+        run: node scripts/check-compose-secrets.mjs
+      - name: Backup targets (clear text and switched-off checks are refused)
+        run: bash infra/tests/backup-targets.test.sh
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: checks
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @billjack/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7

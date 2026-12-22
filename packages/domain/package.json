@@ -1,0 +1,27 @@
+{
+  "name": "@billjack/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure business logic without I/O: money, numbering, due dates, EÜR, matching.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./e-invoice": "./src/e-invoice/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@billjack/contracts": "workspace:*",
+    "fast-xml-parser": "catalog:"
+  },
+  "devDependencies": {
+    "@billjack/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

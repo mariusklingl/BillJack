@@ -1,0 +1,296 @@
+# BillJack production stack. Start everything with:
+#   docker compose -f infra/compose.production.yml up -d
+# Needs infra/.env (copy infra/.env.production.example, fill with
+# `sh infra/scripts/generate-secrets.sh`). Handbook: docs/betrieb.md (German) and
+# docs/operations.md (English).
+#
+# Services: postgres (PostgreSQL 17) · migrate (one-shot) · api · worker · caddy (TLS, web app)
+#           · backup (restic, scheduler) · restore (tool, profile "tools")
+#
+# Networks: only caddy publishes ports. The database lives on the internal network "backend"
+# (no route to the outside). api, worker and backup also join "frontend" for outbound
+# connections (mail server, backup target, breach check) – nothing listens there but caddy.
+#
+# Every container runs without root rights, with a read-only root file system, without Linux
+# capabilities and with no-new-privileges. Image versions are pinned.
+name: billjack
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: '10m', max-file: '5' }
+
+# Settings every process of the application image needs (API, worker, migrate). No secrets.
+x-app-base-environment: &app-base-environment
+  NODE_ENV: production
+  DB_HOST: postgres
+  DB_NAME: billjack
+
+# Settings of API and worker. Secrets are resolved by the entrypoint from the variable itself
+# (.env mode) or from NAME_FILE (Docker-secrets mode, infra/compose.docker-secrets.yml).
+# Only the password of the application role: the migrator password (schema owner, may disable
+# triggers and is not bound by row-level security) goes to the service "migrate" alone, so code
+# running inside API or worker can never act as the migrator (checked by
+# scripts/check-compose-secrets.mjs in CI).
+x-app-environment: &app-environment
+  <<: *app-base-environment
+  API_HOST: 0.0.0.0
+  API_PORT: '3000'
+  PUBLIC_URL: ${PUBLIC_URL:-https://${BILLJACK_DOMAIN:?Set BILLJACK_DOMAIN in infra/.env}}
+  FILE_STORAGE_DIR: /var/lib/billjack/files
+  TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-720}
+  SESSION_MAX_AGE_DAYS: ${SESSION_MAX_AGE_DAYS:-14}
+  PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-on}
+  SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST in infra/.env (system mail is required in production)}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM in infra/.env}
+  MAIL_EXTRA_PORTS: ${MAIL_EXTRA_PORTS:-}
+  AUTH_SECRET: ${AUTH_SECRET:-}
+  SETUP_TOKEN: ${SETUP_TOKEN:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SECRETS_MASTER_KEY_V1: ${SECRETS_MASTER_KEY_V1:-}
+  SECRETS_MASTER_KEY_V2: ${SECRETS_MASTER_KEY_V2:-}
+  SECRETS_MASTER_KEY_V3: ${SECRETS_MASTER_KEY_V3:-}
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+  BACKUP_STATUS_DIR: /var/lib/billjack/backup-status
+
+x-app: &app
+  <<: *hardening
+  image: billjack-app:${BILLJACK_VERSION:-local}
+  user: '10001:10001'
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  networks: [backend, frontend]
+
+services:
+  postgres:
+    <<: *hardening
+    # TODO(pin): append the @sha256 digest of postgres:17.12-alpine (not resolvable offline).
+    image: postgres:17.12-alpine
+    user: '70:70'
+    environment:
+      POSTGRES_DB: billjack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_POSTGRES_PASSWORD:-}
+      POSTGRES_PASSWORD_FILE: ${DB_POSTGRES_PASSWORD_FILE:-}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:-}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+      DB_BACKUP_PASSWORD: ${DB_BACKUP_PASSWORD:-}
+    command:
+      - postgres
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - log_min_duration_statement=-1
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/secrets.sh:/opt/billjack/secrets.sh:ro
+      - ./postgres/init/10-roles.sh:/opt/billjack/roles/10-roles.sh:ro
+      - ./postgres/production/10-billjack-roles.sh:/docker-entrypoint-initdb.d/10-billjack-roles.sh:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d billjack']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    stop_grace_period: 60s
+
+  # Runs once per start, before the API and the worker: applies pending migrations as the
+  # migrator role. A failing migration stops the start (the others wait for success).
+  # It is the only service with the migrator password – and it needs nothing else: no app
+  # secrets, no master keys, no mail settings, no outbound network.
+  migrate:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: infra/docker/app.Dockerfile
+    restart: 'no'
+    environment:
+      <<: *app-base-environment
+      BILLJACK_DB_ROLE: migrator
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:-}
+    command: ['node', '../../packages/db/src/cli/migrate.ts']
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [backend]
+
+  api:
+    <<: *app
+    environment:
+      <<: *app-environment
+      BILLJACK_DB_ROLE: app
+    command: ['node', 'src/main.ts']
+    volumes:
+      - billjack-files:/var/lib/billjack/files
+      - backup-status:/var/lib/billjack/backup-status:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    stop_grace_period: 30s
+
+  worker:
+    <<: *app
+    environment:
+      <<: *app-environment
+      BILLJACK_DB_ROLE: app
+    command: ['node', 'src/worker.ts']
+    volumes:
+      - billjack-files:/var/lib/billjack/files
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    # The worker has no HTTP endpoint (see docs/operations.md): this only proves that the
+    # process is still the one we started. A heartbeat in the app would make it meaningful.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "process.exit(require('fs').readFileSync('/proc/1/cmdline', 'utf8').includes('worker.ts') ? 0 : 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 60s
+
+  caddy:
+    <<: *hardening
+    image: billjack-web:${BILLJACK_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    user: '10002:10002'
+    environment:
+      BILLJACK_DOMAIN: ${BILLJACK_DOMAIN:?Set BILLJACK_DOMAIN in infra/.env}
+      BILLJACK_ACME_EMAIL: ${BILLJACK_ACME_EMAIL:-}
+      BILLJACK_TRUSTED_PROXIES: ${BILLJACK_TRUSTED_PROXIES:-private_ranges}
+    command: ['/etc/caddy/start.sh', '${BILLJACK_CADDY_MODE:-tls}']
+    ports:
+      - '${BILLJACK_HTTP_PORT:-80}:80'
+      - '${BILLJACK_HTTPS_PORT:-443}:443'
+      - '${BILLJACK_HTTPS_PORT:-443}:443/udp'
+    # Lets the unprivileged user bind 80/443 inside the container without any capability.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    tmpfs:
+      - /tmp
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [frontend]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2020/healthz']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    stop_grace_period: 30s
+
+  backup:
+    <<: *hardening
+    image: billjack-backup:${BILLJACK_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/docker/backup.Dockerfile
+    user: '10001:10001'
+    environment: &backup-environment
+      TZ: UTC
+      DB_HOST: postgres
+      DB_NAME: billjack
+      DB_BACKUP_PASSWORD: ${DB_BACKUP_PASSWORD:-}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-2}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+      BACKUP_KEEP_MONTHLY: ${BACKUP_KEEP_MONTHLY:-12}
+      BACKUP_KEEP_YEARLY: ${BACKUP_KEEP_YEARLY:-10}
+      BACKUP_PRUNE: ${BACKUP_PRUNE:-true}
+      BACKUP_CHECK_WEEKDAY: ${BACKUP_CHECK_WEEKDAY:-7}
+      BACKUP_RESTORE_TEST_DAY: ${BACKUP_RESTORE_TEST_DAY:-1}
+      BACKUP_SSH_KEY_FILE: /run/backup-credentials/id_ed25519
+      BACKUP_KNOWN_HOSTS_FILE: /run/backup-credentials/known_hosts
+      RCLONE_CONFIG: /run/backup-credentials/rclone.conf
+      STATUS_DIR: /var/lib/billjack/backup-status
+      WORK_DIR: /var/lib/billjack/backup-work
+      FILES_DIR: /var/lib/billjack/files
+      RESTIC_CACHE_DIR: /var/cache/restic
+    command: ['/opt/billjack/backup/scheduler.sh']
+    volumes:
+      - billjack-files:/var/lib/billjack/files:ro
+      - backup-status:/var/lib/billjack/backup-status
+      - backup-work:/var/lib/billjack/backup-work
+      - backup-cache:/var/cache/restic
+      - ${BILLJACK_BACKUP_CREDENTIALS_DIR:-./backup-credentials}:/run/backup-credentials:ro
+      - ${BILLJACK_BACKUP_LOCAL_DIR:-./backup-target}:/backup-target
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    networks: [backend, frontend]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'find', '/tmp/heartbeat', '-mmin', '-3']
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    stop_grace_period: 120s
+
+  # Restore tool, never started by "up": docker compose --profile tools run --rm restore …
+  # (wrapped by infra/scripts/restore.sh). It may write to the database and the files volume.
+  restore:
+    <<: *hardening
+    restart: 'no'
+    image: billjack-backup:${BILLJACK_VERSION:-local}
+    profiles: [tools]
+    user: '10001:10001'
+    environment:
+      <<: *backup-environment
+      DB_POSTGRES_PASSWORD: ${DB_POSTGRES_PASSWORD:-}
+    command: ['/opt/billjack/backup/restore.sh']
+    volumes:
+      - billjack-files:/var/lib/billjack/files
+      - backup-status:/var/lib/billjack/backup-status
+      - backup-work:/var/lib/billjack/backup-work
+      - backup-cache:/var/cache/restic
+      - ${BILLJACK_BACKUP_CREDENTIALS_DIR:-./backup-credentials}:/run/backup-credentials:ro
+      - ${BILLJACK_BACKUP_LOCAL_DIR:-./backup-target}:/backup-target
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    networks: [backend, frontend]
+
+networks:
+  backend:
+    internal: true
+  frontend: {}
+
+volumes:
+  postgres-data:
+  billjack-files:
+  caddy-data:
+  caddy-config:
+  backup-status:
+  backup-work:
+  backup-cache:

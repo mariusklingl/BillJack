@@ -1,0 +1,11 @@
+# Variant for an existing reverse proxy: Caddy serves plain HTTP on 127.0.0.1:8080 only; your
+# proxy terminates TLS and forwards to it. Use as a second file and set in infra/.env:
+#   BILLJACK_CADDY_MODE=proxy
+#   BILLJACK_TRUSTED_PROXIES=<address of your proxy as Caddy sees it – for a proxy on the host the
+#     gateway of the network billjack_frontend, see the handbook §4; default: private_ranges>
+#   TRUST_PROXY_HOPS=2
+#   docker compose -f infra/compose.production.yml -f infra/compose.behind-proxy.yml up -d
+services:
+  caddy:
+    ports: !override
+      - '127.0.0.1:${BILLJACK_PROXY_PORT:-8080}:8080'

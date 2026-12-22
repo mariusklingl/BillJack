@@ -1,0 +1,22 @@
+{
+  "name": "@billjack/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright end-to-end tests.",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "install-browsers": "playwright install chromium",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
+    "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@billjack/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

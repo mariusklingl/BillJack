@@ -1,0 +1,33 @@
+{
+  "name": "@billjack/pdf",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Documents as PDF: the renderer interface and its implementation.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "samples": "node scripts/samples.ts"
+  },
+  "devDependencies": {
+    "@billjack/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "pdfjs-dist": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@billjack/contracts": "workspace:*",
+    "@billjack/domain": "workspace:*",
+    "@fontsource/source-sans-3": "catalog:",
+    "@react-pdf/renderer": "catalog:",
+    "qrcode-generator": "catalog:",
+    "react": "catalog:"
+  }
+}

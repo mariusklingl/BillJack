@@ -1,0 +1,8 @@
+{
+  "extends": "./typescript/tsconfig.node.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["eslint/*.ts", "eslint/*.js", "*.ts"]
+}

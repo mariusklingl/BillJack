@@ -1,0 +1,25 @@
+# Security and maintenance updates. Versions are pinned in the catalog of pnpm-workspace.yaml;
+# every update is a pull request that runs the full CI (tests, audit, licence check).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /infra/docker
+    schedule:
+      interval: weekly
+  # Images in the compose files (postgres, mailpit).
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule:
+      interval: weekly

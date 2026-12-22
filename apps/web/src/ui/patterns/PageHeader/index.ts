@@ -1,0 +1,16 @@
+export {
+  PageHeader,
+  PageHeaderAside,
+  PageHeaderCrumbs,
+  PageHeaderEyebrow,
+  PageHeaderNote,
+  PageHeaderSaveState,
+  PageHeaderStats,
+  type Crumb,
+  type PageHeaderAsideProps,
+  type PageHeaderCrumbsProps,
+  type PageHeaderNoteProps,
+  type PageHeaderProps,
+  type PageHeaderSaveStateProps,
+  type PageHeaderStatsProps,
+} from './PageHeader.tsx';

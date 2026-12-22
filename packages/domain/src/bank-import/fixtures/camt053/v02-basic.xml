@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>BJ-TEST-2027-03</MsgId>
+      <CreDtTm>2027-04-01T06:00:00+02:00</CreDtTm>
+    </GrpHdr>
+    <Stmt>
+      <Id>BJ-TEST-2027-03-1</Id>
+      <ElctrncSeqNb>3</ElctrncSeqNb>
+      <CreDtTm>2027-04-01T06:00:00+02:00</CreDtTm>
+      <FrToDt>
+        <FrDtTm>2027-03-01T00:00:00+01:00</FrDtTm>
+        <ToDtTm>2027-03-31T23:59:59+02:00</ToDtTm>
+      </FrToDt>
+      <Acct>
+        <Id><IBAN>DE48990123451000000001</IBAN></Id>
+        <Ccy>EUR</Ccy>
+        <Ownr><Nm>Nordlicht Webstudio</Nm></Ownr>
+      </Acct>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">1000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2027-02-28</Dt></Dt>
+      </Bal>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">2127.60</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2027-03-31</Dt></Dt>
+      </Bal>
+      <Ntry>
+        <Amt Ccy="EUR">1190</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2027-03-02</Dt></BookgDt>
+        <ValDt><Dt>2027-03-02</Dt></ValDt>
+        <AcctSvcrRef>2027030200001</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn>
+          <Prtry><Cd>NTRF+166+00931</Cd><Issr>DK</Issr></Prtry>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><EndToEndId>RE-2027-0012</EndToEndId></Refs>
+            <AmtDtls><TxAmt><Amt Ccy="EUR">1190.00</Amt></TxAmt></AmtDtls>
+            <RltdPties>
+              <Dbtr><Nm>Holzwerk Muster GmbH</Nm></Dbtr>
+              <DbtrAcct><Id><IBAN>DE73990123452000000002</IBAN></Id></DbtrAcct>
+              <Cdtr><Nm>Nordlicht Webstudio</Nm></Cdtr>
+              <CdtrAcct><Id><IBAN>DE48990123451000000001</IBAN></Id></CdtrAcct>
+            </RltdPties>
+            <RmtInf><Ustrd>Rechnung RE-2027-0012 M&amp;M Projekt</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">49.90</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2027-03-05</Dt></BookgDt>
+        <ValDt><Dt>2027-03-05</Dt></ValDt>
+        <AcctSvcrRef>2027030500002</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>IDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs>
+              <EndToEndId>HOST-2027-03-77</EndToEndId>
+              <MndtId>MANDAT-0815</MndtId>
+            </Refs>
+            <RltdPties>
+              <Dbtr><Nm>Nordlicht Webstudio</Nm></Dbtr>
+              <Cdtr><Nm>Muster Hosting GmbH</Nm></Cdtr>
+              <CdtrAcct><Id><IBAN>DE98990123453000000003</IBAN></Id></CdtrAcct>
+            </RltdPties>
+            <RmtInf>
+              <Ustrd>Servermiete Maerz</Ustrd>
+              <Ustrd>Kundennr. 4711</Ustrd>
+            </RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">12.5</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2027-03-10</Dt></BookgDt>
+        <ValDt><Dt>2027-03-09</Dt></ValDt>
+        <AcctSvcrRef>2027031000003</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <AmtDtls>
+              <InstdAmt>
+                <Amt Ccy="USD">13.50</Amt>
+                <CcyXchg>
+                  <SrcCcy>USD</SrcCcy>
+                  <TrgtCcy>EUR</TrgtCcy>
+                  <XchgRate>1.08</XchgRate>
+                </CcyXchg>
+              </InstdAmt>
+              <TxAmt><Amt Ccy="EUR">12.50</Amt></TxAmt>
+            </AmtDtls>
+            <RltdPties>
+              <Cdtr><Nm>CLOUD TOOLS EXAMPLE INC</Nm></Cdtr>
+            </RltdPties>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Kartenzahlung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">30.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts>PDNG</Sts>
+        <BookgDt><Dt>2027-03-31</Dt></BookgDt>
+        <AddtlNtryInf>Vorgemerkt</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

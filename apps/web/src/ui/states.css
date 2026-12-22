@@ -1,0 +1,56 @@
+/*
+ * Interaction variants of the library.
+ *
+ * Components are written with the real states only: `hover:`, `active:`, `focus-visible:`,
+ * `data-[state=…]:`, `aria-…:`, `disabled:`. The variants below additionally match an element
+ * that carries `data-force="hover"` (or "active", "focus"). Only the gallery at /dev/ui sets
+ * that attribute, to show a state statically next to the others (see ui/README.md). No
+ * component sets it and no state class such as `is-hover` exists.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force~='hover'] {
+    @slot;
+  }
+}
+
+@custom-variant active {
+  &:active,
+  &[data-force~='active'] {
+    @slot;
+  }
+}
+
+@custom-variant focus-visible {
+  &:focus-visible,
+  &[data-force~='focus'] {
+    @slot;
+  }
+}
+
+@custom-variant focus-within {
+  &:focus-within,
+  &[data-force~='focus'] {
+    @slot;
+  }
+}
+
+/* A part inside an element that is forced into hover (a column header of a DataTable: the sort
+   button follows the `data-force="hover"` of its `<th>`). Real hover needs no such variant. */
+@custom-variant in-forced-hover {
+  &:where([data-force~='hover'] *) {
+    @slot;
+  }
+}
+
+/* The global focus ring (base.css) for an element that is forced into the focus state. */
+@layer base {
+  :where([data-force~='focus']) {
+    outline: var(--border-focus) solid var(--color-focus);
+    outline-offset: var(--border-focus-offset);
+  }
+}

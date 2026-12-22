@@ -1,0 +1,36 @@
+# Secret scanner configuration (gitleaks ≥ 8.25). Used by the CI job "Secret scan" and by the
+# optional pre-commit hook (scripts/pre-commit-secret-scan.sh, see CONTRIBUTING.md).
+# The default rules stay on; the exceptions below are as narrow as possible: named files only,
+# and only the published test material that is documented there. Never add an exception
+# for a real secret – rotate it instead.
+title = "BillJack"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """
+Test key of the local TLS server in tests (self-signed, for the invented names
+ai.billjack.example and gateway.billjack.example; trusted only where a test passes it as `ca`).
+It protects nothing; the file header says so."""
+targetRules = ["private-key"]
+paths = ['''^apps/api/src/kernel/net/test-tls\.ts$''']
+
+[[allowlists]]
+description = """
+Invented development and end-to-end values. Each carries the marker `dev-only` or `e2e-only`
+(the example master key is the Base64 of `billjack-dev-only-…`); a production instance refuses
+to start with such a value (apps/api/src/env.ts)."""
+# AND: only a finding in one of these files whose value carries the marker.
+condition = "AND"
+regexes = [
+  '''(?:dev|e2e)-only''',
+  '''^YmlsbGphY2stZGV2LW9ubHkt''',
+]
+paths = [
+  '''^\.env\.example$''',
+  '''^infra/docker-compose\.dev\.yml$''',
+  '''^e2e/stack/start-api\.mjs$''',
+  '''^e2e/playwright\.config\.ts$''',
+  '''^apps/api/src/env\.test\.ts$''',
+]

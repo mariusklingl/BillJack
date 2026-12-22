@@ -1,0 +1,2 @@
+ALTER TABLE "company_profile" ADD COLUMN "writeoff_limit_cents" integer DEFAULT 100 NOT NULL;--> statement-breakpoint
+ALTER TABLE "company_profile" ADD CONSTRAINT "company_profile_writeoff_limit_check" CHECK ("company_profile"."writeoff_limit_cents" between 0 and 5000);

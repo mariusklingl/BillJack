@@ -1,0 +1,62 @@
+# Shared by tls.Caddyfile and proxy.Caddyfile: routing, limits and browser protections.
+#   /api/*  -> the API container
+#   the rest -> the single-page app baked into this image (/srv)
+# The API adds its own security headers; the ones here protect the static app and repeat the
+# basics for every response (docs/security.md §2).
+
+(billjack_site) {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+		-Server
+	}
+
+	handle /api/* {
+		# MAX_UPLOAD_BYTES of the app is 25 MiB; the rest is multipart overhead.
+		request_body {
+			max_size 26MiB
+		}
+		reverse_proxy api:3000 {
+			health_uri /api/v1/health
+			health_interval 15s
+			health_timeout 3s
+		}
+	}
+
+	handle {
+		# The static app takes no uploads.
+		request_body {
+			max_size 64KiB
+		}
+		root * /srv
+		# Single-page app: unknown paths fall back to index.html (client-side routing).
+		try_files {path} /index.html
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@document not path /assets/*
+		header @document Cache-Control "no-cache"
+
+		# The API sets HSTS itself in production; this covers the static app.
+		header Strict-Transport-Security "max-age=63072000; includeSubDomains"
+
+		# Scripts only from this origin, no inline scripts, no framing, no plug-ins.
+		# `frame-src blob:` is the preview of an uploaded receipt: the app loads the bytes itself and
+		# shows them from an object URL whose type is fixed to PDF.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+		file_server
+	}
+}
+
+# Health check of the container itself: plain HTTP on the loopback interface, never published.
+http://127.0.0.1:2020 {
+	bind 127.0.0.1
+	respond /healthz "ok" 200
+}

@@ -1,0 +1,47 @@
+# --- Real business data: never in the repository (on any level) ---
+resources/
+screenShots_sevDesk/
+
+# --- Internal planning material of the maintainers: not part of the project ---
+/plan/
+/memory/
+/design/
+/CLAUDE.md
+/.claude/
+
+# --- Secrets and local environment ---
+.env
+.env.*
+!.env.example
+!.env.*.example
+infra/secrets/
+infra/backup-credentials/
+infra/backup-target/
+*.pem
+*.key
+
+# --- Dependencies and build output ---
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+.vite/
+.eslintcache
+
+# --- Local runtime data (file storage volume, logs) ---
+.data/
+*.log
+
+# --- Test output ---
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+e2e/.cache/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

@@ -1,0 +1,45 @@
+{
+  "name": "@billjack/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hono HTTP server and background worker. Runs TypeScript directly on Node (type stripping).",
+  "exports": {
+    "./app": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "NODE_ENV=development node --env-file-if-exists=../../.env --watch src/main.ts",
+    "dev:worker": "NODE_ENV=development node --env-file-if-exists=../../.env --watch src/worker.ts",
+    "start": "node src/main.ts",
+    "start:worker": "node src/worker.ts",
+    "reseal": "node --env-file-if-exists=../../.env src/reseal.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "catalog:",
+    "@billjack/contracts": "workspace:*",
+    "@billjack/db": "workspace:*",
+    "@billjack/domain": "workspace:*",
+    "@billjack/pdf": "workspace:*",
+    "@hono/node-server": "catalog:",
+    "@modelcontextprotocol/sdk": "catalog:",
+    "@node-rs/argon2": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "file-type": "catalog:",
+    "hono": "catalog:",
+    "imapflow": "catalog:",
+    "nodemailer": "catalog:",
+    "pg-boss": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@billjack/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
+    "testcontainers": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

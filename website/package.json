@@ -1,0 +1,18 @@
+{
+  "name": "@billjack/website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation and landing page of BillJack (VitePress, GitHub Pages)",
+  "scripts": {
+    "docs:dev": "vitepress dev . --port 5199 --strictPort",
+    "build": "vitepress build . && node scripts/check-links.mjs",
+    "preview": "vitepress preview . --port 5199",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitepress": "catalog:"
+  }
+}

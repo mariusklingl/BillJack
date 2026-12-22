@@ -1,0 +1,11 @@
+"Umsatzanzeige";"Nordlicht Webstudio"
+"Konto:";"DE48990123451000000001"
+"Zeitraum:";"01.03.2027 - 31.03.2027"
+
+"Buchungstag";"Valuta";"Auftraggeber/Empfänger";"IBAN";"Verwendungszweck";"Währung";"Betrag"
+"03.03.27";"03.03.27";"Bäckerei Sonnenkorn";"DE26990123454000000004";"RE-2044; Wartung März";"EUR";"1.234,50"
+"05.03.27";"06.03.27";"Müller & Söhne Druck GmbH";"DE51990123455000000005";"Flyer ""Frühjahr""";"EUR";"-89,90"
+"05.03.27";"06.03.27";"Müller & Söhne Druck GmbH";"DE51990123455000000005";"Flyer ""Frühjahr""";"EUR";"-89,90"
+"12.03.27";"12.03.27";"Cloudhost AG";"";"Rechnung 88213";"EUR";"-10,71"
+
+"Kontostand am 31.03.2027";"5.044,19"

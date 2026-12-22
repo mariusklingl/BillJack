@@ -1,0 +1,41 @@
+{
+  "name": "billjack",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24.11.0",
+    "pnpm": ">=12.30.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev dev:worker",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @billjack/e2e test:e2e",
+    "test:visual": "pnpm --filter @billjack/e2e test:visual",
+    "db:generate": "pnpm --filter @billjack/db generate",
+    "db:migrate": "pnpm --filter @billjack/db migrate",
+    "db:seed": "pnpm --filter @billjack/db seed",
+    "infra:up": "docker compose -f infra/docker-compose.dev.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.dev.yml down",
+    "audit": "pnpm audit --audit-level=high",
+    "licenses:check": "node scripts/check-licenses.mjs",
+    "check:compose": "node scripts/check-compose-secrets.mjs",
+    "demo:seed": "node scripts/demo-seed.ts"
+  },
+  "devDependencies": {
+    "@billjack/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

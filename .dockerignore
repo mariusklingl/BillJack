@@ -1,0 +1,62 @@
+# Keep the build context small and free of anything private. The production images
+# (infra/docker/*.Dockerfile) are built from the repository root.
+
+# Patterns without a leading **/ match only at the root of the context; everything that must
+# never reach an image is therefore excluded on every level.
+
+# Version control, editor and tooling state
+.git
+.github
+.claude
+**/.idea
+**/.vscode
+**/.DS_Store
+**/*.swp
+
+# Secrets and local environment – never part of an image
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+infra/secrets
+infra/backup-credentials
+infra/backup-target
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ecdsa*
+**/id_ed25519*
+**/known_hosts
+**/rclone.conf
+
+# Real business data (never in the repository, and never in an image)
+**/resources
+**/screenShots_sevDesk
+
+# Local runtime data: uploaded receipts and PDFs of the development instance (FILE_STORAGE_DIR
+# defaults to ./.data/files below apps/api), logs
+**/.data
+**/*.log
+
+# Dependencies and build output are produced inside the build
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/.vite
+**/*.tsbuildinfo
+
+# Not needed at runtime. The package manifests of e2e/ and website/ stay in the context:
+# the lockfile lists them as workspace members (pnpm install --frozen-lockfile).
+e2e/test-results
+e2e/playwright-report
+e2e/blob-report
+website/.vitepress/cache
+website/.vitepress/dist
+docs
+design
+plan
+memory
+CLAUDE.md

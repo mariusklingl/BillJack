@@ -1,0 +1,45 @@
+/*
+ * Layout utilities that Tailwind cannot express with the theme's own classes, written with
+ * tokens only (no literal values). Used by the building blocks; feature modules never need them.
+ */
+
+/* Form grid: as many columns of at least `size-field-min` as fit (FormSection columns="auto"). */
+@utility grid-cols-auto-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-field-min), 100%), 1fr));
+}
+
+/* Tallest an auto-growing text field gets: 10 lines of body text (10-formulare.md). */
+@utility max-h-field-lines {
+  max-height: calc(var(--text-body--line-height) * 10);
+}
+
+/* A list opens at most 10 rows high (32 each) plus its padding, then scrolls. */
+@utility max-h-list {
+  max-height: calc(var(--size-control-sm) * 10 + var(--spacing) * 2);
+}
+
+/* Width of the trigger a Radix popup hangs on (Select, Combobox). */
+@utility w-trigger {
+  width: var(--radix-select-trigger-width, var(--radix-popover-trigger-width));
+}
+
+/* A popup is never taller than the window minus space-16 nor wider than the window minus space-8. */
+@utility max-h-popup {
+  max-height: min(
+    var(--radix-popover-content-available-height, 100vh),
+    calc(100vh - var(--spacing) * 16)
+  );
+}
+@utility max-w-popup {
+  max-width: calc(100vw - var(--spacing) * 8);
+}
+
+/* Width of an element as a share of its row (Skeleton); set through `--skeleton-width`. */
+@utility w-skeleton {
+  width: var(--skeleton-width, 100%);
+}
+
+/* A4 portrait sheet. */
+@utility aspect-a4 {
+  aspect-ratio: 210 / 297;
+}

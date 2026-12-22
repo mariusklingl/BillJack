@@ -1,0 +1,15 @@
+# Generated or not part of the code base
+pnpm-lock.yaml
+packages/db/migrations/
+apps/web/src/ui/tokens.css
+**/dist/
+**/coverage/
+e2e/test-results/
+e2e/playwright-report/
+plan/
+memory/
+design/
+resources/
+screenShots_sevDesk/
+.claude/
+CLAUDE.md

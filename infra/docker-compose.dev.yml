@@ -1,0 +1,43 @@
+# Local development environment: PostgreSQL 17 and the Mailpit mail catcher.
+#   docker compose -f infra/docker-compose.dev.yml up
+# API, worker and web app run on the host with `pnpm dev`.
+# All ports are bound to 127.0.0.1 only. The passwords below are invented development
+# values that match .env.example – never use them anywhere else.
+# The production stack (Caddy, app containers, backups) is infra/compose.production.yml.
+name: billjack-dev
+
+services:
+  postgres:
+    # TODO(pin): append the @sha256 digest (not resolvable offline).
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: billjack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev-only-postgres-password
+      BILLJACK_MIGRATOR_PASSWORD: dev-only-migrator-password
+      BILLJACK_APP_PASSWORD: dev-only-app-password
+    ports:
+      - '127.0.0.1:54320:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d billjack']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    # TODO(pin): append the @sha256 digest (not resolvable offline).
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 'true'
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI
+
+volumes:
+  postgres-data:

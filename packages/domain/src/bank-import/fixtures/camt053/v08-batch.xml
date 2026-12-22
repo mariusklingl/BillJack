@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bj:Document xmlns:bj="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08">
+  <bj:BkToCstmrStmt>
+    <bj:GrpHdr>
+      <bj:MsgId>BJ-TEST-2027-05</bj:MsgId>
+      <bj:CreDtTm>2027-06-01T06:00:00+02:00</bj:CreDtTm>
+    </bj:GrpHdr>
+    <bj:Stmt>
+      <bj:Id>BJ-TEST-2027-05-1</bj:Id>
+      <bj:CreDtTm>2027-06-01T06:00:00+02:00</bj:CreDtTm>
+      <bj:FrToDt>
+        <bj:FrDtTm>2027-05-01T00:00:00+02:00</bj:FrDtTm>
+        <bj:ToDtTm>2027-05-31T23:59:59+02:00</bj:ToDtTm>
+      </bj:FrToDt>
+      <bj:Acct>
+        <bj:Id><bj:IBAN>DE48990123451000000001</bj:IBAN></bj:Id>
+        <bj:Ccy>EUR</bj:Ccy>
+      </bj:Acct>
+      <bj:Bal>
+        <bj:Tp><bj:CdOrPrtry><bj:Cd>PRCD</bj:Cd></bj:CdOrPrtry></bj:Tp>
+        <bj:Amt Ccy="EUR">100.00</bj:Amt>
+        <bj:CdtDbtInd>DBIT</bj:CdtDbtInd>
+        <bj:Dt><bj:Dt>2027-04-30</bj:Dt></bj:Dt>
+      </bj:Bal>
+      <bj:Bal>
+        <bj:Tp><bj:CdOrPrtry><bj:Cd>CLBD</bj:Cd></bj:CdOrPrtry></bj:Tp>
+        <bj:Amt Ccy="EUR">150.00</bj:Amt>
+        <bj:CdtDbtInd>DBIT</bj:CdtDbtInd>
+        <bj:Dt><bj:Dt>2027-05-31</bj:Dt></bj:Dt>
+      </bj:Bal>
+      <bj:Ntry>
+        <bj:Amt Ccy="EUR">300.00</bj:Amt>
+        <bj:CdtDbtInd>DBIT</bj:CdtDbtInd>
+        <bj:Sts><bj:Cd>BOOK</bj:Cd></bj:Sts>
+        <bj:BookgDt><bj:Dt>2027-05-15</bj:Dt></bj:BookgDt>
+        <bj:ValDt><bj:Dt>2027-05-15</bj:Dt></bj:ValDt>
+        <bj:AcctSvcrRef>2027051500007</bj:AcctSvcrRef>
+        <bj:BkTxCd>
+          <bj:Domn><bj:Cd>PMNT</bj:Cd><bj:Fmly><bj:Cd>ICDT</bj:Cd><bj:SubFmlyCd>ESCT</bj:SubFmlyCd></bj:Fmly></bj:Domn>
+        </bj:BkTxCd>
+        <bj:NtryDtls>
+          <bj:Btch><bj:NbOfTxs>2</bj:NbOfTxs></bj:Btch>
+          <bj:TxDtls>
+            <bj:Amt Ccy="EUR">100.00</bj:Amt>
+            <bj:CdtDbtInd>DBIT</bj:CdtDbtInd>
+            <bj:RltdPties>
+              <bj:Cdtr><bj:Pty><bj:Nm>Texterei Beispiel</bj:Nm></bj:Pty></bj:Cdtr>
+              <bj:CdtrAcct><bj:Id><bj:IBAN>DE73990123452000000002</bj:IBAN></bj:Id></bj:CdtrAcct>
+            </bj:RltdPties>
+            <bj:RmtInf><bj:Ustrd>Gutschrift 17</bj:Ustrd></bj:RmtInf>
+          </bj:TxDtls>
+          <bj:TxDtls>
+            <bj:Amt Ccy="EUR">200.00</bj:Amt>
+            <bj:CdtDbtInd>DBIT</bj:CdtDbtInd>
+            <bj:RltdPties>
+              <bj:Cdtr><bj:Pty><bj:Nm>Fotostudio Muster</bj:Nm></bj:Pty></bj:Cdtr>
+              <bj:CdtrAcct><bj:Id><bj:IBAN>DE98990123453000000003</bj:IBAN></bj:Id></bj:CdtrAcct>
+            </bj:RltdPties>
+            <bj:RmtInf><bj:Ustrd>Honorar Mai</bj:Ustrd></bj:RmtInf>
+          </bj:TxDtls>
+        </bj:NtryDtls>
+        <bj:AddtlNtryInf>SAMMLER 2 POSTEN</bj:AddtlNtryInf>
+      </bj:Ntry>
+      <bj:Ntry>
+        <bj:Amt Ccy="EUR">250.00</bj:Amt>
+        <bj:CdtDbtInd>CRDT</bj:CdtDbtInd>
+        <bj:Sts><bj:Cd>BOOK</bj:Cd></bj:Sts>
+        <bj:BookgDt><bj:Dt>2027-05-20</bj:Dt></bj:BookgDt>
+        <bj:ValDt><bj:Dt>2027-05-20</bj:Dt></bj:ValDt>
+        <bj:AcctSvcrRef>2027052000008</bj:AcctSvcrRef>
+        <bj:BkTxCd>
+          <bj:Domn><bj:Cd>PMNT</bj:Cd><bj:Fmly><bj:Cd>RCDT</bj:Cd><bj:SubFmlyCd>ESCT</bj:SubFmlyCd></bj:Fmly></bj:Domn>
+        </bj:BkTxCd>
+        <bj:NtryDtls>
+          <bj:TxDtls>
+            <bj:RltdPties>
+              <bj:Dbtr><bj:Pty><bj:Nm>Holzwerk Muster GmbH</bj:Nm></bj:Pty></bj:Dbtr>
+              <bj:DbtrAcct><bj:Id><bj:IBAN>DE73990123452000000002</bj:IBAN></bj:Id></bj:DbtrAcct>
+            </bj:RltdPties>
+            <bj:RmtInf>
+              <bj:Strd><bj:CdtrRefInf><bj:Ref>RE-2027-0044</bj:Ref></bj:CdtrRefInf></bj:Strd>
+            </bj:RmtInf>
+          </bj:TxDtls>
+        </bj:NtryDtls>
+      </bj:Ntry>
+    </bj:Stmt>
+  </bj:BkToCstmrStmt>
+</bj:Document>
