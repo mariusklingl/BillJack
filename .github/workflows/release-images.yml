@@ -38,6 +38,8 @@ jobs:
       contents: read
       packages: write
     strategy:
+      # One image that fails must not stop the others half-way through their upload.
+      fail-fast: false
       matrix:
         image: [app, web, backup]
         arch: [amd64, arm64]
@@ -89,7 +91,13 @@ jobs:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$REF"
+          # Both architectures of an image upload at the same time; the registry now and then
+          # answers one of them with "unknown blob". A second try succeeds.
+          for attempt in 1 2 3; do
+            if docker push "$REF"; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          exit 1
 
   publish:
     name: Publish ${{ matrix.image }}
