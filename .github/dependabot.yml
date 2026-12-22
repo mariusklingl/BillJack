@@ -1,5 +1,7 @@
 # Security and maintenance updates. Versions are pinned in the catalog of pnpm-workspace.yaml;
 # every update is a pull request that runs the full CI (tests, audit, licence check).
+# Updates of one kind arrive together in one pull request, so a week brings a handful of pull
+# requests and not one per package.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,16 +12,37 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Follow the Node.js version of .nvmrc, not the newest Node.js.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # A new major version of the compiler is a migration of its own, done by hand.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: docker
     directory: /infra/docker
     schedule:
       interval: weekly
+    groups:
+      images:
+        patterns: ['*']
   # Images in the compose files (postgres, mailpit).
   - package-ecosystem: docker-compose
     directory: /infra
     schedule:
       interval: weekly
+    groups:
+      compose-images:
+        patterns: ['*']
+    ignore:
+      # A new major version of PostgreSQL needs a data migration (dump and restore, or
+      # pg_upgrade) and matching tools in the backup image, never a changed tag alone.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
