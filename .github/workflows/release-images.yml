@@ -64,17 +64,28 @@ jobs:
           owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "ref=ghcr.io/$owner/billjack-$IMAGE_KIND:$version-$ARCH" >> "$GITHUB_OUTPUT"
+      # The builder uploads an image itself, layer by layer, straight from what it built. (An
+      # upload through the Docker service of the runner failed on arm64 with "unknown blob".)
+      - name: Builder
+        run: docker buildx create --name release --driver docker-container --use
       - name: Build billjack-${{ matrix.image }}
         env:
           REF: ${{ steps.meta.outputs.ref }}
           VERSION: ${{ steps.meta.outputs.version }}
-        run: >-
-          docker build --file "infra/docker/$IMAGE_KIND.Dockerfile"
-          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          --label "org.opencontainers.image.version=$VERSION"
-          --label "org.opencontainers.image.revision=$GITHUB_SHA"
-          --label "org.opencontainers.image.licenses=AGPL-3.0-only"
-          --tag "$REF" .
+        run: |
+          # The same arguments build the image for the scan and, after it, publish it.
+          {
+            echo "--file=infra/docker/$IMAGE_KIND.Dockerfile"
+            echo "--platform=linux/$ARCH"
+            echo "--provenance=false"
+            echo "--label=org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            echo "--label=org.opencontainers.image.version=$VERSION"
+            echo "--label=org.opencontainers.image.revision=$GITHUB_SHA"
+            echo "--label=org.opencontainers.image.licenses=AGPL-3.0-only"
+            echo "--tag=$REF"
+          } > "$RUNNER_TEMP/build-arguments"
+          mapfile -t arguments < "$RUNNER_TEMP/build-arguments"
+          docker buildx build "${arguments[@]}" --load .
       # Fails on vulnerabilities of severity "high" or worse that have a fix available: such an
       # image is not published.
       - name: Scan billjack-${{ matrix.image }}
@@ -87,14 +98,13 @@ jobs:
           output-format: table
       - name: Push
         env:
-          REF: ${{ steps.meta.outputs.ref }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          # Both architectures of an image upload at the same time; the registry now and then
-          # answers one of them with "unknown blob". A second try succeeds.
+          # Nothing is built again: every layer comes from the cache of the build above.
+          mapfile -t arguments < "$RUNNER_TEMP/build-arguments"
           for attempt in 1 2 3; do
-            if docker push "$REF"; then exit 0; fi
+            if docker buildx build "${arguments[@]}" --push .; then exit 0; fi
             sleep $((attempt * 10))
           done
           exit 1
