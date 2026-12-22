@@ -1,8 +1,12 @@
 // Vitest set-up for component tests: jest-dom matchers, cleanup and the few browser APIs that
 // jsdom lacks and that Radix (menus, select, popover) relies on.
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+
+// `findBy…` and `waitFor` give up after one second by default. A first render with lazy parts
+// takes longer than that on a small CI runner; the limit only matters when something is missing.
+configure({ asyncUtilTimeout: 5000 });
 
 // A console error is a defect, not noise: React reports a missing key, an unknown attribute or a
 // state change outside `act` there and nowhere else. A test that causes one fails. A test that
