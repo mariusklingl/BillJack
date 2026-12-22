@@ -89,6 +89,8 @@ docker compose -f infra/compose.production.yml up -d
 docker compose -f infra/compose.production.yml ps
 ```
 
+**Fertige Images statt selbst bauen:** Für jede Version liegen die drei Images in der GitHub Container Registry (amd64 und arm64). Setze in `infra/.env` `BILLJACK_IMAGE_PREFIX=ghcr.io/mariusklingl/billjack` und `BILLJACK_VERSION=<Version>`, hole den passenden Stand (`git checkout v<Version>`) und starte mit `docker compose -f infra/compose.production.yml pull` und `… up -d --no-build` statt `build`. Beim Update genauso: neue Version auschecken, `BILLJACK_VERSION` anheben, `pull`, `up -d --no-build`.
+
 Der erste Bau dauert einige Minuten. Danach holt Caddy das Zertifikat; `ps` zeigt alle Dienste als `healthy` (der Dienst `migrate` steht als `Exited (0)` – das ist richtig).
 
 ```sh

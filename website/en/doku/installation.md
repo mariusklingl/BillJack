@@ -56,6 +56,25 @@ docker compose -f infra/compose.production.yml ps
 
 Building the images the first time takes a few minutes. After that Caddy obtains the TLS certificate and BillJack is reachable at your domain. Continue with the [first start](/en/doku/erster-start).
 
+### Published images instead of building
+
+For every version the three images are published in the GitHub Container Registry, for ordinary servers (amd64) and for ARM (arm64). Your server then builds nothing itself. Put this into `infra/.env`:
+
+```sh
+BILLJACK_IMAGE_PREFIX=__IMAGE_PREFIX__
+BILLJACK_VERSION=0.1.0   # the version you want to run
+```
+
+and start without building:
+
+```sh
+git checkout v0.1.0      # the state of the repository that belongs to the version
+docker compose -f infra/compose.production.yml pull
+docker compose -f infra/compose.production.yml up -d --no-build
+```
+
+You still need the repository on the server: it holds the compose files, the scripts and the database setup.
+
 ## Behind an existing reverse proxy
 
 If you already run a reverse proxy, Caddy runs without its own TLS on `127.0.0.1:8080`: in `infra/.env` you set `BILLJACK_CADDY_MODE=proxy`, name your proxy’s address in `BILLJACK_TRUSTED_PROXIES` and set `TRUST_PROXY_HOPS=2` so per-IP rate limits work correctly. You start with the additional file `infra/compose.behind-proxy.yml`. Details are in the operations handbook `docs/operations.md` (English) or `docs/betrieb.md` (German) in the repository.

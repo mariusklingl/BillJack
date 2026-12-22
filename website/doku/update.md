@@ -19,6 +19,16 @@ docker compose -f infra/compose.production.yml build
 docker compose -f infra/compose.production.yml up -d
 ```
 
+Mit fertigen Images (`BILLJACK_IMAGE_PREFIX` gesetzt, siehe [Installation](/doku/installation#fertige-images-statt-selbst-bauen)) wechselst du stattdessen auf die neue Version:
+
+```sh
+cd billjack
+git fetch --tags && git checkout v0.2.0          # die neue Version
+# in infra/.env: BILLJACK_VERSION=0.2.0
+docker compose -f infra/compose.production.yml pull
+docker compose -f infra/compose.production.yml up -d --no-build
+```
+
 Die Migrationen laufen als eigener Dienst **vor** dem Start der API. Schlägt eine Migration fehl, startet die API nicht mit halbem Stand.
 
 ## Prüfen

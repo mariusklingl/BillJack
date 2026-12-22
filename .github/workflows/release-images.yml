@@ -1,0 +1,121 @@
+# Publishes the three production images for a version tag (v1.2.3) in the GitHub Container
+# Registry. The tag must name the version of package.json (scripts/version.mjs), so the images,
+# the tag and the version the application reports are always the same.
+# Images: ghcr.io/<owner>/billjack-app, billjack-web and billjack-backup, each for amd64 and
+# arm64. Every image is built on a runner of its own architecture (no emulation), scanned with
+# the same rule as in container-scan.yml and pushed only if the scan passes. A second job joins
+# both architectures under the version tag; "latest" moves only with a final version, never
+# with a pre-release (v1.2.3-rc.1).
+# Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
+name: Release images
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Tag matches package.json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - run: node scripts/version.mjs check "$GITHUB_REF_NAME"
+
+  build:
+    needs: version
+    name: Build ${{ matrix.image }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [app, web, backup]
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      IMAGE_KIND: ${{ matrix.image }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Name and version
+        id: meta
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "Not a version tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ref=ghcr.io/$owner/billjack-$IMAGE_KIND:$version-$ARCH" >> "$GITHUB_OUTPUT"
+      - name: Build billjack-${{ matrix.image }}
+        env:
+          REF: ${{ steps.meta.outputs.ref }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: >-
+          docker build --file "infra/docker/$IMAGE_KIND.Dockerfile"
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.version=$VERSION"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --label "org.opencontainers.image.licenses=AGPL-3.0-only"
+          --tag "$REF" .
+      # Fails on vulnerabilities of severity "high" or worse that have a fix available: such an
+      # image is not published.
+      - name: Scan billjack-${{ matrix.image }}
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.meta.outputs.ref }}
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+      - name: Push
+        env:
+          REF: ${{ steps.meta.outputs.ref }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$REF"
+
+  publish:
+    name: Publish ${{ matrix.image }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        image: [app, web, backup]
+    env:
+      IMAGE_KIND: ${{ matrix.image }}
+    steps:
+      - name: Join both architectures under the version tag
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          name="ghcr.io/$owner/billjack-$IMAGE_KIND"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          tags=(--tag "$name:$version")
+          case "$version" in
+            *-*) ;;
+            *) tags+=(--tag "$name:latest") ;;
+          esac
+          docker buildx imagetools create "${tags[@]}" "$name:$version-amd64" "$name:$version-arm64"
+          docker buildx imagetools inspect "$name:$version"

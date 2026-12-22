@@ -19,6 +19,9 @@ export const SITE_URL = (
 
 export const REPO_URL = `https://github.com/${REPO}`;
 
+/** Where the published images live (GitHub Container Registry; names there are lower case). */
+export const IMAGE_PREFIX = `ghcr.io/${owner.toLowerCase()}/billjack`;
+
 /**
  * Who answers for this copy of the website (legal notice; a public site run from Germany needs
  * one). Personal data of the operator: set as repository variables, never written into the
@@ -37,6 +40,7 @@ export const PLACEHOLDERS: Record<string, string> = {
   __REPO_URL__: REPO_URL,
   __REPO__: REPO,
   __SITE_URL__: SITE_URL,
+  __IMAGE_PREFIX__: IMAGE_PREFIX,
   // Written with % because they stand in running text, where Markdown reads __…__ as bold.
   '%IMPRINT_NAME%': IMPRINT.name,
   '%IMPRINT_ADDRESS%': IMPRINT.address,

@@ -28,7 +28,8 @@ Set in exactly one place, `.vitepress/site.ts`, from environment variables:
 
 The Pages workflow (`.github/workflows/pages.yml`) sets `SITE_REPO` and `SITE_BASE` from the
 repository; for a custom domain set the repository variables `SITE_URL` and `SITE_BASE=/`.
-In Markdown, use `__REPO_URL__`, `__REPO__` and `__SITE_URL__`; they are replaced at build time.
+In Markdown, use `__REPO_URL__`, `__REPO__`, `__SITE_URL__` and `__IMAGE_PREFIX__` (the published
+images, `ghcr.io/<owner>/billjack`); they are replaced at build time.
 
 ## Legal notice and privacy
 

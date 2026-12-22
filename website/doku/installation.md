@@ -56,6 +56,25 @@ docker compose -f infra/compose.production.yml ps
 
 Der erste Bau der Images dauert einige Minuten. Danach holt Caddy das TLS-Zertifikat, und BillJack ist unter deiner Domain erreichbar. Weiter geht es mit dem [ersten Start](/doku/erster-start).
 
+### Fertige Images statt selbst bauen
+
+Für jede Version liegen die drei Images fertig gebaut in der GitHub Container Registry, für gewöhnliche Server (amd64) und für ARM (arm64). Dann baut dein Server nichts selbst. Trage dazu in `infra/.env` ein:
+
+```sh
+BILLJACK_IMAGE_PREFIX=__IMAGE_PREFIX__
+BILLJACK_VERSION=0.1.0   # die Version, die du betreiben willst
+```
+
+und starte ohne Bau:
+
+```sh
+git checkout v0.1.0      # der Stand des Repositorys, der zur Version passt
+docker compose -f infra/compose.production.yml pull
+docker compose -f infra/compose.production.yml up -d --no-build
+```
+
+Das Repository brauchst du weiterhin auf dem Server: Es enthält die Compose-Dateien, die Skripte und die Einrichtung der Datenbank.
+
 ## Hinter einem vorhandenen Reverse-Proxy
 
 Betreibst du bereits einen Reverse-Proxy, läuft Caddy ohne eigenes TLS auf `127.0.0.1:8080`: In `infra/.env` stellst du `BILLJACK_CADDY_MODE=proxy` ein, nennst mit `BILLJACK_TRUSTED_PROXIES` die Adresse deines Proxys und setzt `TRUST_PROXY_HOPS=2`, damit Begrenzungen je IP-Adresse richtig greifen. Gestartet wird mit der zusätzlichen Datei `infra/compose.behind-proxy.yml`. Die Details stehen im Betriebshandbuch `docs/betrieb.md` im Repository.
