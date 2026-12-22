@@ -15,7 +15,7 @@ catalog:
   eslint-plugin-boundaries: 7.4.5
   prettier: 3.10.3
   turbo: 2.11.17
-  typescript: 6.0.3
+  typescript: 7.1.2
   typescript-eslint: 8.76.0
   vitest: 5.1.2
   # database
