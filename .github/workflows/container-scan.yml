@@ -2,8 +2,9 @@
 # vulnerabilities with Grype. Runs for changes to the images, and weekly, because new
 # vulnerabilities in the base images appear without any change here.
 # Accepted findings, each with its reason: .grype.yaml.
-# A second job proves that the backup image still does its work after such a change: it takes a
-# real backup of a migrated database and runs the restore test against it.
+# A second job proves that the images still do their work after such a change: it takes a real
+# backup of a migrated database, runs the restore test against it and starts the whole stack the
+# way an instance behind an existing reverse proxy runs it.
 # Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
 name: Container scan
 
@@ -62,7 +63,7 @@ jobs:
           output-format: table
 
   backup-cycle:
-    name: Backup and restore test
+    name: Production stack (backup, restore, start)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -88,6 +89,33 @@ jobs:
         run: sh infra/scripts/restore-test.sh
       - name: Integrity check of the repository
         run: $COMPOSE run --rm --no-deps -T backup /opt/billjack/backup/check.sh
+      # The whole stack, as an instance behind an existing reverse proxy runs it: Caddy without
+      # TLS on 127.0.0.1:8080, API, worker and the backup service.
+      - name: Start the whole stack (behind-proxy variant)
+        run: |
+          sed -i -e 's|^BILLJACK_CADDY_MODE=.*|BILLJACK_CADDY_MODE=proxy|' \
+            -e 's|^TRUST_PROXY_HOPS=.*|TRUST_PROXY_HOPS=2|' infra/.env
+          $COMPOSE -f infra/compose.behind-proxy.yml up -d --build
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:8080/api/v1/health; then exit 0; fi
+            sleep 2
+          done
+          echo "The API did not answer through Caddy." >&2
+          exit 1
+      - name: Web app and API answer through Caddy, every service runs
+        run: |
+          curl --silent --show-error --fail http://127.0.0.1:8080/api/v1/health
+          curl --silent --show-error --fail --output "$RUNNER_TEMP/index.html" http://127.0.0.1:8080/
+          grep -q '<div id="root"' "$RUNNER_TEMP/index.html"
+          # A path of the single-page app: the same document, with the browser protections.
+          curl --silent --show-error --fail --output /dev/null --dump-header "$RUNNER_TEMP/headers" \
+            http://127.0.0.1:8080/invoices
+          grep -qi '^content-security-policy:' "$RUNNER_TEMP/headers"
+          running=$($COMPOSE ps --status running --services | sort | tr '\n' ' ')
+          if [ "$running" != "api backup caddy postgres worker " ]; then
+            echo "Running services: $running" >&2
+            exit 1
+          fi
       - name: Logs
         if: failure()
         run: $COMPOSE logs --no-color --tail=100
