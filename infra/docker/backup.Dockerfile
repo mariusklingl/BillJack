@@ -3,12 +3,14 @@
 # a server for the restore test, OpenSSH client for SFTP. Scripts: infra/backup/.
 # Build from the repository root:
 #   docker build -f infra/docker/backup.Dockerfile -t billjack-backup:local .
-ARG ALPINE_VERSION=3.23.5
-# TODO(pin): append the @sha256 digest of alpine:3.23.5 (docker buildx imagetools inspect alpine:3.23.5);
+ARG ALPINE_VERSION=3.25.1
+# TODO(pin): append the @sha256 digest of alpine:3.25.1 (docker buildx imagetools inspect alpine:3.25.1);
 # it could not be resolved offline. Dependabot then keeps tag and digest up to date.
 FROM alpine:${ALPINE_VERSION}
 
-RUN apk add --no-cache bash coreutils findutils jq restic rclone \
+# `apk upgrade`: security updates of the system packages that are newer than the base image.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache bash coreutils findutils jq restic rclone \
       postgresql17 postgresql17-client openssh-client-default \
  && addgroup -g 10001 billjack \
  && adduser -D -u 10001 -G billjack -H -s /sbin/nologin billjack \

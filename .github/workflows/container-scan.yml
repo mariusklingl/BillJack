@@ -1,6 +1,8 @@
 # Builds the three production images (nothing is pushed) and scans them for known
 # vulnerabilities with Grype. Runs for changes to the images, and weekly, because new
 # vulnerabilities in the base images appear without any change here.
+# A second job proves that the backup image still does its work after such a change: it takes a
+# real backup of a migrated database and runs the restore test against it.
 # Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
 name: Container scan
 
@@ -55,3 +57,34 @@ jobs:
           severity-cutoff: high
           only-fixed: true
           output-format: table
+
+  backup-cycle:
+    name: Backup and restore test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE: docker compose -f infra/compose.production.yml
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      # A throw-away instance: generated secrets, a local folder as the backup target.
+      - name: Settings of a trial instance
+        run: |
+          cp infra/.env.production.example infra/.env
+          sed -i -e 's|^BILLJACK_DOMAIN=.*|BILLJACK_DOMAIN=localhost|' \
+            -e 's|^RESTIC_REPOSITORY=.*|RESTIC_REPOSITORY=/backup-target|' infra/.env
+          sh infra/scripts/generate-secrets.sh
+          mkdir -p infra/backup-target infra/backup-credentials
+          sudo chown 10001:10001 infra/backup-target
+      - name: Build the application and the backup image
+        run: $COMPOSE build migrate backup
+      - name: Database with the current schema
+        run: $COMPOSE run --rm -T migrate
+      - name: Backup
+        run: sh infra/scripts/backup-now.sh
+      - name: Restore test (row counts and file hashes must match)
+        run: sh infra/scripts/restore-test.sh
+      - name: Integrity check of the repository
+        run: $COMPOSE run --rm --no-deps -T backup /opt/billjack/backup/check.sh
+      - name: Logs
+        if: failure()
+        run: $COMPOSE logs --no-color --tail=100

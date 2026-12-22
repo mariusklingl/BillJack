@@ -5,8 +5,8 @@
 # The API runs TypeScript directly (Node type stripping), so workspace packages stay in place
 # as symlinked sources; only production dependencies are installed.
 
-ARG NODE_VERSION=24.23.0
-# TODO(pin): append the @sha256 digest of node:24.23.0-bookworm-slim (docker buildx imagetools inspect node:24.23.0-bookworm-slim);
+ARG NODE_VERSION=24.24.0
+# TODO(pin): append the @sha256 digest of node:24.24.0-bookworm-slim (docker buildx imagetools inspect node:24.24.0-bookworm-slim);
 # it could not be resolved offline. Dependabot then keeps tag and digest up to date.
 
 FROM node:${NODE_VERSION}-bookworm-slim AS base
@@ -47,7 +47,16 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     FILE_STORAGE_DIR=/var/lib/billjack/files \
     NODE_OPTIONS=--disable-warning=ExperimentalWarning
-RUN groupadd --gid 10001 billjack \
+# Security updates of the system packages that are newer than the base image. npm, npx, corepack
+# and yarn are not needed at run time (dependencies are installed in the stage above), so they
+# and the packages they bundle leave the image.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+      /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v* \
+ && groupadd --gid 10001 billjack \
  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin billjack \
  && install -d -o 10001 -g 10001 -m 0750 /var/lib/billjack/files
 COPY --from=build /app /app
