@@ -74,3 +74,16 @@ secret; rotate a leaked one instead.
 New dependencies need a reason (widely used, maintained, necessary) and a permissive license
 (MIT, Apache-2.0, BSD, ISC); `pnpm licenses:check` enforces this. Versions are pinned in the
 `catalog` of `pnpm-workspace.yaml`; install scripts of dependencies are disabled.
+
+## Versions and releases
+
+BillJack has one version. It lives in the root `package.json`; every workspace package carries
+the same one, the API and the MCP server report it, and the published images are tagged with
+it. `pnpm version:check` (also in CI) fails when a `package.json` differs.
+
+A release:
+
+1. `pnpm version:set 1.2.3` writes the version into every `package.json`; commit this.
+2. Tag that commit `v1.2.3` and push the tag.
+3. The workflow `release-images.yml` checks that tag and `package.json` agree, builds the three
+   images for amd64 and arm64, scans them and publishes them in the GitHub Container Registry.

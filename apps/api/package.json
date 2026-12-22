@@ -1,6 +1,6 @@
 {
   "name": "@billjack/api",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Hono HTTP server and background worker. Runs TypeScript directly on Node (type stripping).",

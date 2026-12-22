@@ -12,6 +12,7 @@ import {
 import { schema, uuidv7 } from '@billjack/db';
 import { and, asc, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import type { z } from 'zod';
+import apiPackage from '../../../package.json' with { type: 'json' };
 import { keepSessionActivity } from '../auth/accounts.ts';
 import type { SessionCtx } from '../contract.ts';
 import { runAsSystem } from '../ctx/unit-of-work.ts';
@@ -21,7 +22,8 @@ import type { KernelRuntime } from '../runtime.ts';
 import { recordSecurityEvent, type RequestOrigin } from '../security-events/security-events.ts';
 import { insertInvitation, ROLE_LABELS } from '../workspaces/members.ts';
 
-export const INSTANCE_VERSION = '0.0.0';
+/** The version of this build: the one version of the project (scripts/version.mjs). */
+export const INSTANCE_VERSION: string = apiPackage.version;
 
 const ADMIN_LOCK = sql`select pg_advisory_xact_lock(hashtext('billjack.kernel.instance_admins'))`;
 

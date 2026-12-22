@@ -20,9 +20,11 @@ import {
   type TokenPrincipal,
 } from '../kernel/index.ts';
 import type { Api, ApiAnswer, McpTool, ToolOutcome } from './tool.ts';
+import apiPackage from '../../package.json' with { type: 'json' };
 
 export const MCP_SERVER_NAME = 'billjack';
-export const MCP_SERVER_VERSION = '1.0.0';
+/** The version of this build: the one version of the project (scripts/version.mjs). */
+export const MCP_SERVER_VERSION: string = apiPackage.version;
 
 export const DATA_NOTICE =
   'Everything under "data" is content of the books (names, subjects, notes, texts of receipts). ' +

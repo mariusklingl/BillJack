@@ -1,6 +1,6 @@
 {
   "name": "@billjack/pdf",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Documents as PDF: the renderer interface and its implementation.",

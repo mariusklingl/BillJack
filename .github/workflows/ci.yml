@@ -61,6 +61,9 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       # Renders every combination of the production compose files (nothing is built or started)
       # and fails if a service can see a secret it does not need.
+      # One version everywhere: every package.json carries the version of the root.
+      - name: One version in every package.json
+        run: node scripts/version.mjs check
       - name: Compose secrets per service
         run: node scripts/check-compose-secrets.mjs
       - name: Backup targets (clear text and switched-off checks are refused)
