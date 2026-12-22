@@ -217,10 +217,14 @@ describe('ReceiptSuggestionSlot (RCP-14)', () => {
   });
 
   it('shows that the file is being read and the suggestion once it is there', async () => {
+    // The reading ends only after the test has seen the notice: otherwise a slow machine may ask
+    // again before the notice was ever drawn.
+    let read = false;
     renderSlot({
-      [STATE]: [json(state()), json(state({ suggestion: suggestion(), lastCall: lastOk }))],
+      [STATE]: () => json(read ? state({ suggestion: suggestion(), lastCall: lastOk }) : state()),
     });
     expect(await screen.findByText('Die KI liest den Beleg')).toBeInTheDocument();
+    read = true;
     expect(await screen.findByText('Papierhaus Nord GmbH')).toBeInTheDocument();
   });
 
