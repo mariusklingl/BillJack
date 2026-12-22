@@ -9,7 +9,7 @@ name: billjack-dev
 services:
   postgres:
     # TODO(pin): append the @sha256 digest (not resolvable offline).
-    image: postgres:17.12-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: billjack

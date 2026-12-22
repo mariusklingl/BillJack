@@ -73,7 +73,7 @@ services:
   postgres:
     <<: *hardening
     # TODO(pin): append the @sha256 digest of postgres:17.12-alpine (not resolvable offline).
-    image: postgres:17.12-alpine
+    image: postgres:19.0-alpine
     user: '70:70'
     environment:
       POSTGRES_DB: billjack
