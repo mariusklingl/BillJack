@@ -158,6 +158,9 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test.describe('reference images', () => {
+  // The reference images were taken on macOS. Every platform draws text a little differently, so
+  // the pixels are compared there only; the tests above open and check the same pages everywhere.
+  test.skip(process.platform !== 'darwin', 'Reference images exist for macOS only.');
   test.use({ colorScheme: 'light' });
   for (const spec of PAGES) {
     test(`${spec.name}: looks as the reference image`, async ({ page }) => {
