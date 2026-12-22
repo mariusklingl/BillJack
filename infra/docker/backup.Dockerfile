@@ -9,9 +9,11 @@ ARG ALPINE_VERSION=3.25.1
 FROM alpine:${ALPINE_VERSION}
 
 # `apk upgrade`: security updates of the system packages that are newer than the base image.
+# postgresql17-contrib: the extensions the schema uses (pg_trgm); the restore test restores the
+# dump into a PostgreSQL of its own inside this container and needs them there.
 RUN apk upgrade --no-cache \
  && apk add --no-cache bash coreutils findutils jq restic rclone \
-      postgresql17 postgresql17-client openssh-client-default \
+      postgresql17 postgresql17-client postgresql17-contrib openssh-client-default \
  && addgroup -g 10001 billjack \
  && adduser -D -u 10001 -G billjack -H -s /sbin/nologin billjack \
  && install -d -o 10001 -g 10001 -m 0750 \

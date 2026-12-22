@@ -1,0 +1,35 @@
+# Findings of the container scan (container-scan.yml, release-images.yml) that are accepted.
+# Each one was looked at; the reason stands next to it. All of them sit in binaries BillJack does
+# not build itself (Caddy in the web image, restic and rclone in the backup image): the fix is a
+# newer Go toolchain or library on the side of that project, and it arrives here with its next
+# release. None of them touches confidentiality or integrity; they are about availability.
+# Remove an entry as soon as the scan passes without it.
+ignore:
+  # Excessive allocations while parsing a crafted Content-Type / Content-Disposition header
+  # (net/http, ReverseProxy). Reachable in Caddy from the internet; bounded by Caddy's limit on
+  # the size of request headers. Not reachable in restic and rclone (clients of the backup target).
+  - vulnerability: GO-2026-7037
+    package: { name: stdlib, type: go-module }
+  # Memory use while decoding crafted JSON (encoding/json). Caddy reads JSON only from its own
+  # configuration and the certificate authority (the admin API is off); restic and rclone only
+  # from the backup target.
+  - vulnerability: GO-2026-7038
+    package: { name: stdlib, type: go-module }
+  # CPU use for a long invalid host name in an outgoing request (IDNA). Outgoing requests go to
+  # fixed addresses: the API container, the certificate authority, the backup target.
+  - vulnerability: GO-2026-7051
+    package: { name: stdlib, type: go-module }
+  - vulnerability: GO-2026-7051
+    package: { name: golang.org/x/net, type: go-module }
+  # CPU use when a backend answers with very many trailers (ReverseProxy). The only backend is
+  # BillJack's own API.
+  - vulnerability: GO-2026-7052
+    package: { name: stdlib, type: go-module }
+  # Quadratic time in the HTML parser of golang.org/x/net. Caddy as configured here parses no
+  # HTML.
+  - vulnerability: GO-2026-6860
+    package: { name: golang.org/x/net, type: go-module }
+  # Panic of the zstd decoder on a crafted frame. Caddy compresses answers (`encode zstd gzip`)
+  # and decompresses nothing a client sends.
+  - vulnerability: GHSA-fpmh-frq8-7rj8
+    package: { name: github.com/klauspost/compress, type: go-module }

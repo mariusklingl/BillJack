@@ -1,6 +1,7 @@
 # Builds the three production images (nothing is pushed) and scans them for known
 # vulnerabilities with Grype. Runs for changes to the images, and weekly, because new
 # vulnerabilities in the base images appear without any change here.
+# Accepted findings, each with its reason: .grype.yaml.
 # A second job proves that the backup image still does its work after such a change: it takes a
 # real backup of a migrated database and runs the restore test against it.
 # Actions are pinned to full commit SHAs (version in the comment); Dependabot proposes updates.
@@ -15,12 +16,14 @@ on:
       - 'packages/**'
       - 'pnpm-lock.yaml'
       - '.dockerignore'
+      - '.grype.yaml'
       - '.github/workflows/container-scan.yml'
   pull_request:
     paths:
       - 'infra/**'
       - 'pnpm-lock.yaml'
       - '.dockerignore'
+      - '.grype.yaml'
       - '.github/workflows/container-scan.yml'
   schedule:
     - cron: '17 4 * * 1'
