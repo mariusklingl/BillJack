@@ -32,7 +32,7 @@ catalog:
   '@types/nodemailer': 8.0.2
   better-auth: 1.7.31
   hono: 5.0.3
-  nodemailer: 10.6.8
+  nodemailer: 11.4.0
   file-type: 22.4.0
   imapflow: 2.15.1
   pg-boss: 12.43.0
