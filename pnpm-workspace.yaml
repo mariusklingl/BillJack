@@ -16,50 +16,50 @@ catalog:
   prettier: 3.10.3
   turbo: 2.11.17
   typescript: 6.0.3
-  typescript-eslint: 8.76.0
+  typescript-eslint: 8.77.0
   vitest: 5.1.2
   # database
-  '@testcontainers/postgresql': 12.2.3
+  '@testcontainers/postgresql': 12.2.4
   '@types/pg': 8.23.1
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   pg: 8.23.1
-  testcontainers: 12.2.3
+  testcontainers: 12.2.4
   # api
-  '@anthropic-ai/sdk': 1.24.0
-  '@hono/node-server': 2.1.13
+  '@anthropic-ai/sdk': 1.25.0
+  '@hono/node-server': 2.2.0
   '@node-rs/argon2': 2.2.2
   '@types/nodemailer': 8.0.2
-  better-auth: 1.7.31
-  hono: 5.0.3
+  better-auth: 1.7.32
+  hono: 5.0.6
   nodemailer: 10.6.8
   file-type: 22.4.0
-  imapflow: 2.15.1
+  imapflow: 2.15.2
   pg-boss: 12.43.0
   zod: 4.6.7
   # domain (bank statements CAMT.053, e-invoice XRechnung CII)
-  fast-xml-parser: 5.12.1
+  fast-xml-parser: 5.12.2
   '@modelcontextprotocol/sdk': 1.32.3
   # web
   '@tailwindcss/vite': 4.3.5
   '@types/react': 19.3.4
   '@types/react-dom': 19.3.0
-  '@vitejs/plugin-react': 6.3.1
+  '@vitejs/plugin-react': 6.4.0
   react: 19.3.1
   react-dom: 19.3.1
   tailwindcss: 4.3.5
-  vite: 8.4.4
+  vite: 8.4.6
   '@fontsource-variable/source-sans-3': 5.3.2
-  '@tanstack/react-router': 1.171.0
+  '@tanstack/react-router': 1.172.1
   class-variance-authority: 0.7.1
   clsx: 2.1.1
   cmdk: 1.1.1
-  lucide-react: 1.94.0
-  radix-ui: 1.9.1
+  lucide-react: 1.96.0
+  radix-ui: 1.10.0
   tailwind-merge: 3.7.3
-  '@hookform/resolvers': 7.0.24
-  '@tanstack/react-query': 5.108.9
-  '@tanstack/react-table': 9.3.3
+  '@hookform/resolvers': 7.0.29
+  '@tanstack/react-query': 5.108.10
+  '@tanstack/react-table': 9.3.8
   qrcode.react: 4.2.0
   react-day-picker: 10.0.3
   react-dropzone: 20.2.3
