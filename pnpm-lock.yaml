@@ -193,8 +193,8 @@ catalogs:
       specifier: 10.0.1
       version: 10.0.1
     '@fontsource-variable/source-sans-3':
-      specifier: 5.3.2
-      version: 5.3.2
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource/source-sans-3':
       specifier: 5.3.2
       version: 5.3.2
@@ -494,7 +494,7 @@ importers:
         version: link:../../packages/domain
       '@fontsource-variable/source-sans-3':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@hookform/resolvers':
         specifier: 'catalog:'
         version: 7.0.24(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
@@ -1460,8 +1460,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/source-sans-3@5.3.2':
-    resolution: {integrity: sha512-G1t3yt64PlbNXspYNxXe3chh/cv6K1gTOmV36MCaDkmfTyNOaUB7Aqhs/ceUlOxIDvn1rOpwV2eViE/ke+F+Gw==}
+  '@fontsource-variable/source-sans-3@6.0.0':
+    resolution: {integrity: sha512-yosOYKXRU1O37PiODtJIF1hOcuLR5xPsU9V8ZUhxTWM34D99Z2FT9jI9ntpnJGiJtCOCIsnsJxOu3+n8e/OOrg==}
 
   '@fontsource/source-sans-3@5.3.2':
     resolution: {integrity: sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg==}
@@ -6663,7 +6663,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/source-sans-3@5.3.2': {}
+  '@fontsource-variable/source-sans-3@6.0.0': {}
 
   '@fontsource/source-sans-3@5.3.2': {}
 
